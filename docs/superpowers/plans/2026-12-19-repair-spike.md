@@ -395,4 +395,4 @@ Chạy với `time_limit=30`. Nếu đặt giới hạn 10 giây, điều kiện
 | Mục 8, hàm phạt và 5 sự cố | 4 |
 | Mục 9, dữ liệu và profile xe máy | 2, 5 |
 | Mục 10–11, B3, B4 và cổng quyết định | 6 |
-| F1–F5, F7–F9, F12–F15, B1, B2, giải lại với toàn bộ địa điểm, benchmark chính thức | Ngoài tuần này |
+| F1–F5, F7–F9, F12–F16, B1, B2, giải lại với toàn bộ địa điểm, benchmark chính thức | Ngoài tuần này |

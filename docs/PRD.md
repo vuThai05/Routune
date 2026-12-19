@@ -73,7 +73,7 @@ Ký hiệu **[Đã chốt]** là phạm vi do chủ đề tài quyết định. 
 
 - **[Đã chốt]** Quy tắc vùng phát thải thấp, đến khi có quyết định chính thức mới nhất. Website cảnh báo ngay trên lịch trình: "Chưa xét các hạn chế lưu thông theo loại xe. Hãy kiểm tra quy định hiện hành trước khi vào khu vực trung tâm."
 - Đặt phòng, đặt vé, thanh toán, dẫn đường từng chặng, ứng dụng di động, tài khoản người dùng.
-- Giao thông trực tiếp; tự theo dõi vị trí hoặc tự phát hiện sự cố ở chế độ nền.
+- Giao thông trực tiếp; theo dõi vị trí; quét nền hoặc gửi thông báo khi người dùng không mở lịch.
 - Gợi ý nơi lưu trú và tìm kiếm địa chỉ tự do.
 
 ### Điều coi là thất bại, dù phần mềm vẫn chạy
@@ -91,7 +91,7 @@ Ký hiệu **[Đã chốt]** là phạm vi do chủ đề tài quyết định. 
 1. Người dùng nhập: "Hai người đi xe máy 2 ngày từ Hồ Gươm, tối đa 2 triệu chưa tính khách sạn, thích làng cổ và thiên nhiên, không lái quá 4 tiếng mỗi ngày, nhất định phải ghé Đường Lâm."
 2. Agent hiển thị thẻ ràng buộc, đánh dấu giá trị mặc định. Người dùng sửa nếu cần rồi xác nhận.
 3. Hệ thống trả lịch theo ngày và bản đồ. Người dùng chốt Đường Lâm.
-4. Người dùng báo mưa lớn ở Ba Vì từ 13:00 đến 17:00.
+4. Người dùng mở lại lịch, hệ thống cảnh báo mưa lớn ở Ba Vì từ 13:00 đến 17:00. Khi demo, sự cố này được kích hoạt bằng nút mô phỏng.
 5. Hệ thống thay điểm ngoài trời bị ảnh hưởng, giữ Đường Lâm và giải thích từng thay đổi.
 6. Người dùng chấp nhận bản mới hoặc giữ bản cũ kèm cảnh báo.
 
@@ -128,6 +128,7 @@ Ký hiệu **[Đã chốt]** là phạm vi do chủ đề tài quyết định. 
 | F13 | Chấp nhận hoặc từ chối | Nếu từ chối, bản cũ vẫn xem được nhưng gắn nhãn "không còn hợp lệ" cùng lý do | P0 |
 | F14 | Mở lại bằng liên kết | Mã ngẫu nhiên khó đoán, không cần đăng nhập | P1 |
 | F15 | Hỗ trợ ô tô | Profile ô tô của OSRM và hệ số hiệu chỉnh riêng | P1 |
+| F16 | Kiểm tra lại khi mở lịch | Chạy bộ kiểm tra với dự báo lưu chung tối đa 15 phút; nếu bị ảnh hưởng thì hiện cảnh báo và nút "Xem phương án sửa"; không gọi LLM và không tự giải lại | P0 |
 
 ## 6. Ràng buộc có cấu trúc
 
@@ -206,6 +207,17 @@ Các bảng `places`, `trips`, `plans`, `disruptions` và checkpoint của LangG
 - **Riêng tư:** không yêu cầu tên, số điện thoại hay tài khoản; thông báo rằng nội dung yêu cầu được gửi tới nhà cung cấp LLM.
 - **Bảo mật:** khóa API chỉ ở máy chủ; giới hạn tần suất và độ dài đầu vào; đầu ra LLM phải đúng schema; LLM không có công cụ ghi dữ liệu.
 - **Khi dịch vụ ngoài lỗi:** mất Open-Meteo vẫn lập được lịch với cảnh báo "không có dữ liệu thời tiết"; mất OSRM thì dừng và báo lỗi, không tự đoán thời gian.
+
+### Chi phí và khả năng mở rộng
+
+"Động" nghĩa là lịch thích ứng khi điều kiện thay đổi, không phải tính lại theo đồng hồ.
+
+- **Bộ nhớ đệm thời tiết dùng chung:** chia Hà Nội thành lưới 72 ô, mỗi ô khoảng 10 km. Khi có người mở lịch và dữ liệu đã quá 15 phút, hệ thống lấy lại cả lưới trong một yêu cầu; những người mở cùng lúc dùng chung kết quả. Không ai mở thì không gọi.
+- **Giới hạn gọi:** nếu tính mỗi ô là một lượt và lấy 16 ngày dự báo, mức tối đa khoảng 7.900 lượt/ngày và 237.000 lượt/tháng. Mức này dưới hạn miễn phí 10.000/ngày và 300.000/tháng của Open-Meteo, và không tăng theo số người dùng. Gói miễn phí chỉ dành cho mục đích phi thương mại.
+- **Khi không lấy được dữ liệu mới:** dùng bản cũ tối đa 3 giờ và ghi rõ thời điểm cập nhật; quá thời gian này thì báo "không có dữ liệu thời tiết".
+- **LLM:** chỉ được gọi khi người dùng nhắn tin hoặc xem giải thích. Đây là chi phí API duy nhất tăng theo mức sử dụng.
+- **Bộ giải:** là nút thắt khi nhiều lịch cùng bị ảnh hưởng. Chỉ giải khi người dùng bấm xem, xử lý qua hàng đợi có giới hạn số việc chạy đồng thời. Khi quá tải, có thể dùng cách sửa tham lam B4, vẫn qua bộ kiểm tra.
+- **Phép đo:** báo cáo thời gian kiểm tra 1.000 lịch và số lượt giải mỗi phút trên máy thử nghiệm. Không tuyên bố số người dùng phục vụ được nếu chưa đo.
 
 ## 8. Sửa kế hoạch
 
@@ -320,11 +332,11 @@ Kế hoạch hoàn tất vào 7/3/2027, phần còn lại của tháng 3 là d�
 |---|---|---|
 | 21–27/12 | Bộ giải, sửa kế hoạch, B4, 25 địa điểm, 20 ca thử; OSRM xe máy | **Cổng quyết định** |
 | 28/12–10/1 | Đủ dữ liệu địa điểm, hoàn thiện bộ kiểm tra, chọn mô hình LLM | Module chạy bằng JSON |
-| 11–24/1 | LangGraph, trích xuất, hỏi lại, thời tiết; thu thập câu từ người khác | Chạy trọn luồng bằng API |
+| 11–24/1 | LangGraph, trích xuất, hỏi lại, thời tiết và bộ nhớ đệm; thu thập câu từ người khác | Chạy trọn luồng bằng API |
 | 25/1–4/2 | Website, bản đồ, so sánh trước/sau | Demo trọn luồng |
 | 5–11/2 | Nghỉ Tết (mùng 1 là 6/2) | Không giao việc |
 | 12–21/2 | Hoàn tất và khóa benchmark; B1, B2 | Bộ 120 ca |
-| 22–28/2 | Chạy đánh giá, phân tích lỗi, khảo sát nhỏ nếu kịp | Bảng và biểu đồ |
+| 22–28/2 | Chạy đánh giá, đo tải, phân tích lỗi, khảo sát nhỏ nếu kịp | Bảng và biểu đồ |
 | 1–7/3 | Báo cáo, hướng dẫn triển khai, diễn tập | Bản nộp |
 
 **Cổng quyết định ngày 27/12**, trên 20 ca thử:
@@ -344,6 +356,7 @@ Kế hoạch hoàn tất vào 7/3/2027, phần còn lại của tháng 3 là d�
 | Thời gian di chuyển quá lạc quan | Hệ số hiệu chỉnh, thời gian đệm, ghi rõ là ước tính |
 | Thẻ cấm xe máy trên OSM thiếu hoặc sai | Luôn chặn cao tốc; kiểm tra tay các tuyến trong benchmark; nhắc người dùng theo biển báo thực tế |
 | Quy định phương tiện ở trung tâm thay đổi từ 2027 | Cảnh báo cố định trên lịch trình; theo dõi quyết định chính thức |
+| Máy phát triển thiếu RAM khi chạy OSRM, cơ sở dữ liệu và website cùng lúc | Xử lý bản đồ riêng một lần; giới hạn số việc giải đồng thời; không đo hiệu năng khi máy đang chạy việc khác |
 | Bộ giải chậm với chuyến 3 ngày | Đo ngay tuần đầu; giảm số ứng viên |
 | Chuyến trong Hà Nội ít bị giới hạn lái ảnh hưởng | Có ca ngoại thành dài; báo cáo số ca mà giới hạn lái thật sự tác động |
 | Một người làm, trùng dịp Tết | Cổng quyết định sớm và thứ tự cắt đã định |
@@ -355,7 +368,7 @@ Kế hoạch hoàn tất vào 7/3/2027, phần còn lại của tháng 3 là d�
 3. Benchmark 120 ca, bản chụp dữ liệu, mã của các baseline và script đánh giá chạy bằng một lệnh.
 4. Báo cáo đánh giá và tài liệu triển khai bằng Docker Compose.
 
-**Hướng phát triển:** quy tắc vùng phát thải thấp khi có quyết định chính thức; cung Hà Nội – Hạ Long để thử khả năng tổng quát; sau đó mở rộng ra các tỉnh khác.
+**Hướng phát triển:** quét thời tiết định kỳ và gửi thông báo; quy tắc vùng phát thải thấp khi có quyết định chính thức; cung Hà Nội – Hạ Long để thử khả năng tổng quát; sau đó mở rộng ra các tỉnh khác.
 
 ## 14. Tài liệu tham khảo
 
