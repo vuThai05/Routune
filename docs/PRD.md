@@ -122,8 +122,7 @@ Một đồ thị với các nút: `trích xuất → (hỏi lại) → chờ x�
 
 ### Công nghệ
 
-**[Đã chốt]** LangGraph, OR-Tools, OpenStreetMap, OSRM, Open-Meteo, MapLibre, React, PostgreSQL.
-**[Đề xuất]** Python và FastAPI; OpenFreeMap làm nền bản đồ; Docker Compose để triển khai. Nhà cung cấp LLM chọn ở tuần 1; một mô hình và phiên bản cố định được dùng cho mọi hệ thống khi đánh giá.
+**[Đã chốt]** LangGraph, OR-Tools, OpenStreetMap, OSRM, Open-Meteo, MapLibre, React, PostgreSQL. Python và FastAPI; OpenFreeMap làm nền bản đồ; Docker Compose để triển khai. Nhà cung cấp LLM chọn ở tuần 1; một mô hình và phiên bản cố định được dùng cho mọi hệ thống khi đánh giá.
 
 ### Mô hình solver
 
@@ -193,7 +192,7 @@ Nếu cấm chạy trong mưa khiến bài toán vô nghiệm, hệ thống hỏ
 
 ## 9. Benchmark và đánh giá
 
-### Bộ dữ liệu: 120 tình huống **[Đề xuất]**
+### Bộ dữ liệu: 120 tình huống
 
 | Nhóm | Số ca | Thành phần |
 |---|---|---|
