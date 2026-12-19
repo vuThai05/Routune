@@ -2,19 +2,20 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Trả lời cổng quyết định 27/12: phạt thay đổi trong CP-SAT có giữ kế hoạch tốt hơn lập lại toàn bộ (`λ = 0`) trên 20 ca gián đoạn hay không.
+**Goal:** Trả lời cổng quyết định 27/12: phạt thay đổi trong CP-SAT (S) có tốt hơn lập lại toàn bộ (B3, `λ = 0`) và sửa tham lam (B4) trên 20 ca gián đoạn hay không.
 
 **Architecture:** Thư viện Python thuần, không LLM, không web, không cơ sở dữ liệu. Dữ liệu địa điểm và di chuyển được chụp thành JSON; solver và bộ kiểm tra cùng đọc kiểu `Problem` nhưng không gọi nhau. Một script chạy 20 ca với nhiều giá trị `λ`, kiểm tra mọi kết quả rồi in PASS/FAIL.
 
 **Tech Stack:** Python 3.11, uv, OR-Tools 9.15, pydantic 2, pytest, osmium (chỉ cho test), OSRM v6.0.0 bằng Docker.
 
-**Spec:** [docs/PRD.md](../../PRD.md), mục 5, 6, 7, 8 và 10. Plan này chỉ phủ tuần 21–27/12; LangGraph, API, website, giải thích vô nghiệm (F6) và baseline LLM có plan riêng sau cổng quyết định.
+**Spec:** [docs/PRD.md](../../PRD.md), mục 6, 7, 8, 9 và 11. Plan này chỉ phủ tuần 21–27/12; LangGraph, API, website, giải thích vô nghiệm (F7) và baseline LLM có plan riêng sau cổng quyết định.
 
 ## Global Constraints
 
 - Không viết mã cho vùng phát thải thấp, ô tô, hoặc địa bàn ngoài Hà Nội.
 - Thời gian là số nguyên phút tính từ 00:00 của ngày; tiền là số nguyên VND. Làm tròn **lên** thời gian di chuyển.
 - Mặc định: 2 người, xe máy, 08:00–21:00, lái ≤ 240 phút/ngày, lái liên tục ≤ 90 phút, không đi trong mưa lớn.
+- Tối đa 4 điểm tham quan mỗi ngày (nhịp độ vừa), tính cả phần đã đi.
 - Bữa trưa bắt đầu 11:00–13:30; bữa tối bắt đầu 17:30–20:00.
 - Cộng 10 phút gửi xe khi đến mỗi điểm, không tính là thời gian lái. Không cộng khi về điểm cuối ngày.
 - Mức phạt thay đổi: bỏ 10, chuyển ngày 5, đảo một cặp 3, lệch giờ 1 cho mỗi 15 phút (làm tròn lên), thêm 2.
@@ -39,6 +40,7 @@
 | `backend/src/routune/travel.py` | Chụp ma trận và tuyến OSRM; tuyến nào cắt khu vực |
 | `backend/src/routune/verifier.py` | Kiểm tra độc lập |
 | `backend/src/routune/solver.py` | Mô hình CP-SAT cho cả lập và sửa |
+| `backend/src/routune/greedy.py` | Baseline B4, sửa tham lam |
 | `backend/src/routune/disruptions.py` | Áp sự cố lên `Problem` |
 | `backend/src/routune/metrics.py` | Độ ổn định và điểm sở thích |
 | `osrm/motorbike.lua`, `osrm/prepare.sh`, `docker-compose.yml` | Định tuyến xe máy |
@@ -76,13 +78,13 @@ class Problem:
     start_date: date; days: int   # 1..3
     places: dict[str, Place]; drive_min: dict[tuple[str, str], int]; km: dict[tuple[str, str], float]
     people: int = 2; day_start: int = 480; day_end: int = 1260; budget_vnd: int | None = None
-    max_drive_min: int = 240; max_leg_min: int = 90; ride_in_rain: bool = False; meals: bool = True
+    max_drive_min: int = 240; max_leg_min: int = 90; ride_in_rain: bool = False; meals: bool = True; max_sights: int = 4
     must: frozenset[str] = frozenset(); avoid: frozenset[str] = frozenset()
     weights: dict[str, int] = {}; closures: list[tuple[str, int, Window]] = []; rain: list[Rain] = []
     previous: Plan | None = None; now: Now | None = None
     past_drive_min: int = 0   # phút đã lái trong now.day, chốt trước khi áp sự cố
 def open_windows(p: Problem, place_id: str, day: int) -> list[Window]   # giờ theo ngày thật, trừ closures
-def pref(p: Problem, place_id: str) -> int          # max(weights.get(tag, 1)); food -> 0
+def pref(p: Problem, place_id: str) -> int          # max(weights.get(tag, 1) for tag in tags), cả quán ăn
 def frozen(p: Problem) -> list[list[Stop]]          # theo ngày: day < now.day, hoặc start < now.minute trong now.day
 # verifier.py
 class Violation: code: str; detail: str
@@ -91,7 +93,7 @@ def verify(p: Problem, plan: Plan) -> list[Violation]
 
 `drive_min` không có khóa nghĩa là không có đường. Mọi điểm dừng dài ≥ 15 phút nên đều là nghỉ; vì vậy giới hạn lái liên tục tương đương với mỗi chặng ≤ `max_leg_min`.
 
-Mã lỗi: `UNKNOWN_PLACE, DUPLICATE, OVERLAP, NO_ROUTE, TRAVEL, CLOSED, DAY_HOURS, BUDGET, DRIVE_DAY, DRIVE_LEG, MEAL, MUST, AVOID, LOCKED, PAST_CHANGED, RAIN_PLACE, RAIN_LEG`.
+Mã lỗi: `UNKNOWN_PLACE, DUPLICATE, OVERLAP, NO_ROUTE, TRAVEL, CLOSED, DAY_HOURS, BUDGET, DRIVE_DAY, DRIVE_LEG, MEAL, MUST, AVOID, LOCKED, PAST_CHANGED, RAIN_PLACE, RAIN_LEG, PACE`.
 
 Quy tắc mà tên gọi chưa nói rõ:
 - Quán ăn chỉ được dùng cho bữa ăn. Khi `meals`, mỗi ngày có đúng một bữa trưa và một bữa tối; khi sửa, miễn bữa nào mà `now.minute` đã qua giờ bắt đầu muộn nhất và chưa ăn. Khi không `meals`, không dùng quán ăn.
@@ -120,7 +122,7 @@ def test_closure_splits_window(toy):
     assert open_windows(p, "A", 0) == [(480, 600), (660, 1020)]
 ```
 
-Thêm `test_verifier_reports(code, problem, plan)` dạng parametrize: mỗi mã trong 17 mã có một cách làm hỏng `good_plan` hoặc `toy`, và assert `code in codes(...)`. Thêm ca ngân sách đúng biên: tổng là `2 × (3 × 50_000 + 2 × 100_000) + 6 × 10 × 500 = 730_000`; `budget_vnd=730_000` đạt, `729_999` báo `BUDGET`.
+Thêm `test_verifier_reports(code, problem, plan)` dạng parametrize: mỗi mã trong 18 mã có một cách làm hỏng `good_plan` hoặc `toy`, và assert `code in codes(...)`. Thêm ca ngân sách đúng biên: tổng là `2 × (3 × 50_000 + 2 × 100_000) + 6 × 10 × 500 = 730_000`; `budget_vnd=730_000` đạt, `729_999` báo `BUDGET`.
 
 - [ ] **Step 3:** Chạy `uv run pytest -q` trong `backend`. Kỳ vọng: FAIL do thiếu `routune.model`.
 - [ ] **Step 4:** Viết `model.py` và `verifier.py` theo Interfaces. `verify` gom mọi vi phạm, không dừng ở lỗi đầu.
@@ -265,9 +267,9 @@ def test_timeout_is_not_reported_as_infeasible(toy):
 ### Task 4: Sự cố, sửa kế hoạch và chỉ số
 
 **Files:**
-- Create: `backend/src/routune/disruptions.py`, `backend/src/routune/metrics.py`
+- Create: `backend/src/routune/{disruptions,metrics,greedy}.py`
 - Modify: `backend/src/routune/solver.py`, `backend/src/routune/model.py`
-- Test: `backend/tests/{test_repair,test_metrics}.py`
+- Test: `backend/tests/{test_repair,test_metrics,test_greedy}.py`
 
 **Interfaces — Produces:**
 
@@ -283,9 +285,13 @@ def apply(p: Problem, plan: Plan, now: Now, events: list[Disruption], travel: Tr
 def keepable(p: Problem) -> set[str]     # mục cũ chưa qua, vẫn ghé được riêng lẻ trong NGÀY CŨ
 # metrics.py
 class Stability: kept: int; keepable: int; order_distance: float; mean_shift_min: float
-def stability(p: Problem, new: Plan) -> Stability
+def stability(p: Problem, new: Plan) -> Stability      # bỏ các mục đã chốt khỏi kept và keepable
 def pref_score(p: Problem, plan: Plan) -> int      # bỏ các mục frozen
+# greedy.py — không import solver.py
+def repair_greedy(p: Problem) -> Result      # Result chuyển vào model.py; status là FEASIBLE hoặc UNKNOWN
 ```
+
+**B4 (`repair_greedy`)**, tất định: (1) bỏ mục không chốt, không thuộc `keepable`; (2) giữ thứ tự cũ, tính lại giờ sớm nhất nhưng không sớm hơn giờ cũ; (3) còn vi phạm thì bỏ mục không chốt có `pref` thấp nhất, hòa thì bỏ mục muộn hơn, rồi thử lại; (4) thiếu bữa thì chèn quán hợp lệ làm tăng thời gian lái ít nhất; (5) lần lượt chèn điểm có `pref` cao nhất vào vị trí hợp lệ làm tăng thời gian lái ít nhất, đến khi không chèn được. Dùng `verify` để thử tính hợp lệ. Không tìm được thì trả `UNKNOWN`, vì tham lam không chứng minh được vô nghiệm.
 
 **Ngữ nghĩa sửa:**
 - `apply` đặt `previous`, `now` và `past_drive_min` (tính bằng `drive_min` trước sự cố), không đổi `p` gốc. `Late` cộng `minutes` vào `now.minute`.
@@ -321,7 +327,9 @@ def test_closed_place_leaves_denominator(toy, good_plan):
 Thêm `test_blocked_road_behind_us_is_ignored`: đang ở B, đường A→B bị cấm, kế hoạch sửa vẫn hợp lệ. Thêm một test cho mỗi sự cố còn lại: mưa loại điểm ngoài trời trong vùng nhưng không loại điểm ngoài vùng; `BadRoad(blocked=True)` xóa cung, `False` nhân đôi; `ChangeOfMind(avoid=["B"])` bỏ B. Test `λ`: trên cùng ca, mức thay đổi tại `lam=80` không lớn hơn tại `lam=0` khi cả hai đều `OPTIMAL`. Trong `test_metrics.py`, tính tay một ca giữ 3/4 mục, đảo một cặp, lệch 0, 15 và 30 phút: `mean_shift_min == 15`.
 
 - [ ] **Step 2:** Chạy test. Kỳ vọng: FAIL do thiếu module.
-- [ ] **Step 3:** Viết `disruptions.py`, `metrics.py`, rồi thêm phần frozen và phạt thay đổi vào `solver.py`.
+Trong `test_greedy.py`: ca C đóng cửa trả kế hoạch `verify == []`, không có C và giữ A, B, L, D; mục chốt bị đóng cửa trả `UNKNOWN`; gọi hai lần cho cùng kết quả.
+
+- [ ] **Step 3:** Viết `disruptions.py`, `metrics.py`, `greedy.py`, rồi thêm phần frozen và phạt thay đổi vào `solver.py`.
 - [ ] **Step 4:** Chạy toàn bộ test. Kỳ vọng: PASS.
 - [ ] **Step 5:** Commit `feat: repair plans with change penalties`.
 
@@ -347,31 +355,34 @@ Gốc: Hồ Gươm (21.0287, 105.8522). Danh sách dự kiến:
 
 ```python
 class Case: id: str; trip: str; now: Now; locked: list[str]; events: list[Disruption]
-class Row:  case_id: str; lam: int; status: str; seconds: float; kept: int; keepable: int
+class Row:  case_id: str; system: Literal["solver", "greedy"]; lam: int | None; status: str; seconds: float; kept: int; keepable: int
             order_distance: float; mean_shift_min: float; pref: int; violations: int
-def gate(rows: list[Row]) -> tuple[bool, int | None, list[str]]     # đạt?, λ được chọn, lý do
+class Gate: vs_replan: bool; vs_greedy: bool; lam: int | None; reasons: list[str]
+def gate(rows: list[Row]) -> Gate
 ```
 
 - 4 chuyến gốc: 1 ngày nội thành; 1 ngày Sơn Tây – Ba Vì; 2 ngày; 3 ngày. Kế hoạch ban đầu được giải một lần với `lam=0`, kiểm tra, rồi dùng chung cho mọi `λ`.
 - 20 ca: 3 ca cho mỗi loại sự cố, 5 ca kết hợp. Ít nhất 5 ca có mục chốt. Sự cố phải chạm vào phần chưa qua của kế hoạch; test xác nhận kế hoạch cũ vi phạm ít nhất một ràng buộc, trừ loại `change` chỉ đổi trọng số.
 - `λ ∈ {0, 1, 5, 10, 20, 40, 80}`. `λ = 1` cho biết bao nhiêu lợi ích chỉ đến từ việc phá hòa giữa các lời giải ngang nhau.
 
-**Quy tắc cổng:** chỉ tính ca thành công ở cả `λ` đang xét và `λ = 0`. Đạt khi tồn tại `λ > 0` thỏa mọi điều kiện:
+**Cổng 1, so với B3:** chỉ tính ca thành công ở cả `λ` đang xét và `λ = 0`. Đạt khi tồn tại `λ > 0` thỏa mọi điều kiện:
 1. Số ca có kế hoạch không ít hơn `λ = 0`, và không có vi phạm nào.
 2. Tỷ lệ giữ (`Σkept / Σkeepable`) cao hơn `λ = 0` ít nhất 10 điểm phần trăm.
 3. Tổng điểm sở thích giảm không quá 10%.
 4. P95 thời gian giải ≤ 10 giây, và ít nhất 80% ca là `OPTIMAL` hoặc `INFEASIBLE`.
 
+**Cổng 2, so với B4:** với `λ` được chọn ở cổng 1, đạt khi S sửa được nhiều hơn ít nhất 2 ca; **hoặc** trên các ca cả hai cùng thành công, điểm sở thích của S cao hơn ít nhất 5% và tỷ lệ giữ không thấp hơn quá 5 điểm phần trăm. Không đạt thì đề tài vẫn tiếp tục nhưng đổi trọng tâm theo PRD mục 11.
+
 Chạy với `time_limit=30`. Nếu đặt giới hạn 10 giây, điều kiện P95 ≤ 10 giây sẽ luôn đạt và không chứng minh được gì. Nếu nhiều `λ` đạt, chọn giá trị có tỷ lệ giữ cao nhất, hòa thì lấy `λ` nhỏ hơn.
 
-- [ ] **Step 1: Viết test cho `gate`** bằng `Row` dựng tay: một ca đạt; bốn ca trượt, mỗi ca do đúng một điều kiện; biên đúng 10 điểm phần trăm là đạt.
+- [ ] **Step 1: Viết test cho `gate`** bằng `Row` dựng tay: một ca đạt; bốn ca trượt cổng 1, mỗi ca do đúng một điều kiện; biên đúng 10 điểm phần trăm là đạt. Với cổng 2: một ca đạt nhờ số ca sửa được, một ca đạt nhờ điểm sở thích, một ca trượt.
 - [ ] **Step 2:** Chạy test. Kỳ vọng: FAIL do thiếu `gate`.
 - [ ] **Step 3:** Viết `spike.py`, chạy tuần tự để thời gian đo không bị nhiễu, ghi CSV vào `data/spike/results.csv` và in bảng theo `λ`. Chạy test: PASS.
 - [ ] **Step 4:** Viết 20 ca **trước khi** xem kết quả so sánh. Sau đó không sửa ca để đạt cổng; ca lỗi thời thì ghi lý do sửa.
 - [ ] **Step 5:** Chạy `uv run python bench/spike.py` khi máy không chạy việc nặng khác.
-- [ ] **Step 6:** Viết kết quả: bảng theo `λ`, biểu đồ chữ hoặc bảng đánh đổi, từng ca trượt, số ca mà giới hạn lái thật sự chặt, và kết luận ĐẠT/KHÔNG ĐẠT. Ghi rõ `λ` được chọn trên chính 20 ca này nên con số lạc quan hơn tập kiểm thử.
+- [ ] **Step 6:** Viết kết quả: bảng theo `λ` và B4, từng ca trượt, số ca mà giới hạn lái thật sự chặt, và kết luận ĐẠT/KHÔNG ĐẠT. Ghi rõ `λ` được chọn trên chính 20 ca này nên con số lạc quan hơn tập kiểm thử.
 - [ ] **Step 7:** Commit `bench: report repair spike gate`.
-- [ ] **Step 8:** Báo chủ đề tài. Nếu không đạt, dừng; không bắt đầu website hay agent.
+- [ ] **Step 8:** Báo chủ đề tài. Nếu không đạt cổng 1, dừng; không bắt đầu website hay agent. Nếu chỉ trượt cổng 2, hỏi chủ đề tài về việc đổi trọng tâm.
 
 ---
 
@@ -379,9 +390,9 @@ Chạy với `time_limit=30`. Nếu đặt giới hạn 10 giây, điều kiện
 
 | PRD | Task |
 |---|---|
-| Mục 5, ràng buộc cứng và mềm | 1, 3 |
-| Mục 6, solver và bộ kiểm tra độc lập | 1, 3 |
-| Mục 7, hàm phạt và 5 sự cố | 4 |
-| Mục 8, dữ liệu và profile xe máy | 2, 5 |
-| Mục 10, cổng quyết định | 6 |
-| F1–F4, F6, F7, F10–F14, benchmark chính thức | Ngoài tuần này |
+| Mục 6, ràng buộc cứng và mềm | 1, 3 |
+| Mục 7, solver và bộ kiểm tra độc lập | 1, 3 |
+| Mục 8, hàm phạt và 5 sự cố | 4 |
+| Mục 9, dữ liệu và profile xe máy | 2, 5 |
+| Mục 10–11, B3, B4 và cổng quyết định | 6 |
+| F1–F5, F7–F9, F12–F15, B1, B2, giải lại với toàn bộ địa điểm, benchmark chính thức | Ngoài tuần này |

@@ -6,12 +6,16 @@ Ngày tra cứu: 19/12/2026. Mục nào chưa đọc toàn văn hoặc chưa ki�
 
 | Công trình | Nội dung chính | Ý nghĩa với đề tài | Mức đã đọc |
 |---|---|---|---|
-| [TravelPlanner](https://arxiv.org/abs/2402.01622) (2024) | GPT-4-Turbo chỉ đạt 0,6% kế hoạch thỏa mọi ràng buộc (chế độ hai giai đoạn) | Động cơ: LLM đơn lẻ không đủ | Kết quả tìm kiếm |
-| [LLM + Z3](https://arxiv.org/abs/2404.11891) (NAACL 2025) | LLM dịch yêu cầu thành bài toán ràng buộc, solver giải; đạt 93,9% trên TravelPlanner | Chứng minh hướng LLM + solver | Kết quả tìm kiếm |
-| [ChinaTravel](https://arxiv.org/abs/2412.13682) (ICLR 2026) | Với truy vấn do người thật viết, neuro-symbolic chỉ đạt 37,0%, khoảng 10 lần LLM thuần | Hiểu yêu cầu tự do khó hơn nhiều so với truy vấn mẫu | Kết quả tìm kiếm |
+| [TravelPlanner](https://arxiv.org/abs/2402.01622) (2024) | GPT-4-Turbo chỉ đạt 0,6% kế hoạch thỏa mọi ràng buộc (chế độ hai giai đoạn) | Động cơ: LLM đơn lẻ không đủ | Tóm tắt gốc |
+| [LLM + Z3](https://arxiv.org/abs/2404.11891) (NAACL 2025) | LLM dịch yêu cầu thành bài toán ràng buộc, solver giải; đạt 93,9% trên TravelPlanner | Chứng minh hướng LLM + solver | Tóm tắt gốc |
+| [ChinaTravel](https://arxiv.org/abs/2412.13682) (ICLR 2026) | Với truy vấn do người thật viết, neuro-symbolic chỉ đạt 37,0%, khoảng 10 lần LLM thuần | Hiểu yêu cầu tự do khó hơn nhiều so với truy vấn mẫu | Tóm tắt gốc |
 | [TripTide](https://arxiv.org/abs/2510.21329) (ACL Findings 2026) | 1.000 truy vấn kèm gián đoạn, LLM tự sửa; đo độ lệch ngữ nghĩa, không gian, thứ tự | Mượn cách phân loại gián đoạn và chỉ số edit distance theo thứ tự | Khoảng 40% toàn văn |
 | [Replan, Repair, or Edit?](https://arxiv.org/abs/2609.19654) (9/2026) | 700 ca gián đoạn, so sánh ba chiến lược | Gần đề tài nhất, xem mục 2 | Toàn văn |
-| [TREK](https://arxiv.org/abs/2607.26977) (2026) | 800 nhiệm vụ, 267 nhiệm vụ chứng minh được là vô nghiệm, bộ chấm tất định | Benchmark cần có cả ca vô nghiệm | Kết quả tìm kiếm |
+| [TREK](https://arxiv.org/abs/2607.26977) (2026) | 800 nhiệm vụ, 267 nhiệm vụ chứng minh được là vô nghiệm, bộ chấm tất định | Benchmark cần có cả ca vô nghiệm | Tóm tắt gốc |
+| [WHADRO](https://arxiv.org/abs/2612.21082) (bản thảo, 12/2026) | Lộ trình một ngày có khung giờ và thời tiết; phạt thay đổi gồm bỏ, thêm, đảo thứ tự; có giao diện cho LLM | **Trùng trực tiếp với ý phạt thay đổi**, xem mục 2 | Toàn văn |
+| [ROAM](https://arxiv.org/abs/2611.09407) (bản thảo, 11/2026) | Nhiều ngày, thời tiết, giờ mở cửa, agent sửa theo lời nói; dùng heuristic | Hệ thống tương tự, không có CP-SAT | Tóm tắt gốc |
+| [Le và cộng sự](https://doi.org/10.3390/engproc2026164016) (EIER 2026) | CP-SAT nhiều ngày với dữ liệu môi trường Việt Nam, 200 kịch bản, 29 điểm | CP-SAT cho du lịch Việt Nam đã có | Một phần toàn văn |
+| [AIAI](https://github.com/Bthangnguyen/AIAI), [VISTRA](https://github.com/vuog23/visual-Intelligence-system-4-travel-recommendation-agents) (mã nguồn) | Trợ lý lập lịch tiếng Việt; VISTRA công bố benchmark 600 ca Anh–Việt | Sản phẩm và benchmark tiếng Việt đã có | README |
 
 Về mô hình toán, bài toán thuộc họ Tourist Trip Design Problem / Team Orienteering Problem with Time Windows: chọn tập con điểm tham quan có điểm thưởng, trong quỹ thời gian và khung giờ mở cửa. Xem [khảo sát 2025](https://arxiv.org/abs/2512.16865). Survey của Gavalas et al. (2014), Gunawan et al. (2016) và bài constraint programming của Gedik et al. (2017) cần được đọc trước khi viết chương cơ sở lý thuyết.
 
@@ -27,9 +31,13 @@ Về mô hình toán, bài toán thuộc họ Tourist Trip Design Problem / Team
 
 Với gián đoạn kép: 93,0% / 89,0% / 67,0% (iTIMO dùng Gemini; dùng DeepSeek đạt 75,5%).
 
-Bài này **không** tối ưu độ giống kế hoạch cũ trong solver, không chứng minh được sửa tối thiểu, và không có giới hạn giờ lái, thời tiết hay khung giờ mở cửa. Không thấy benchmark nào cho Việt Nam (mới tìm một lượt, cần tìm thêm trước khi tuyên bố "đầu tiên").
+Bài này **không** tối ưu độ giống kế hoạch cũ trong solver, không chứng minh được sửa tối thiểu, và không có giới hạn giờ lái, thời tiết hay khung giờ mở cửa.
 
-Đóng góp có thể bảo vệ: **sửa kế hoạch với mức thay đổi là một phần của hàm mục tiêu, trong bài toán tự lái có khung giờ, thời tiết và giới hạn lái xe**. Khi CP-SAT trả `OPTIMAL`, mức thay đổi là tối ưu theo mô hình; khi chỉ trả `FEASIBLE` thì không được tuyên bố như vậy ([tài liệu CP-SAT](https://developers.google.com/optimization/cp/cp_solver)).
+**Đính chính (19/12/2026, sau lượt tìm thứ hai):** phạt thay đổi trong hàm mục tiêu **không phải điểm mới**. WHADRO đã làm cho lộ trình du lịch; trước đó có [plan stability](https://aaai.org/papers/icaps-06-022-plan-stability-replanning-versus-plan-repair/) (ICAPS 2006) và [minimal perturbation](https://doi.org/10.1007/11593577_8) (2005). Cũng đã có benchmark du lịch tiếng Việt, nên không tuyên bố "đầu tiên".
+
+WHADRO cho tín hiệu ban đầu về đánh đổi: khi tăng trọng số phạt từ 0 lên 0,3, độ xáo trộn giảm từ 0,56 xuống 0,37 và lợi ích không khác biệt có ý nghĩa so với kế hoạch tĩnh; mức phạt từ 1 trở lên làm giảm lợi ích. Kết quả này chỉ trên dữ liệu tổng hợp, một ngày, đi ô tô.
+
+Đóng góp có thể bảo vệ: **so sánh có kiểm soát bốn chiến lược sửa trên dữ liệu Hà Nội, cho chuyến xe máy nhiều ngày, kèm benchmark tiếng Việt và phân tích lỗi đầu-cuối**. Khi CP-SAT trả `OPTIMAL`, mức thay đổi là tối ưu theo mô hình; khi chỉ trả `FEASIBLE` thì không được tuyên bố như vậy ([tài liệu CP-SAT](https://developers.google.com/optimization/cp/cp_solver)).
 
 ## 3. Dữ liệu và công cụ
 
