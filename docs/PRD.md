@@ -37,7 +37,7 @@ Ký hiệu **[Đã chốt]** là phạm vi do chủ đề tài quyết định. 
 | Replan, Repair, or Edit? (9/2026) [4] | So sánh ba cách sửa trên 700 ca | Sự cố chuyến bay, khách sạn, điểm đến; không có giờ lái hay mưa |
 | ROAM (11/2026) [7] | Nhiều ngày, thời tiết, giờ mở cửa, agent sửa theo lời nói | Heuristic; phần đã đọc không nêu mục tiêu giữ ổn định kế hoạch |
 | Le và cộng sự (11/2026) [8] | CP-SAT, nhiều ngày, dữ liệu môi trường Việt Nam | Tối ưu phơi nhiễm bụi mịn và nhiệt; không nhận yêu cầu tự nhiên |
-| Dự án AIAI (mã nguồn) [9] | Tiếng Việt, LLM + OR-Tools + OSRM + kiểm tra, dữ liệu Huế | README không nêu đánh giá so sánh các cách sửa kế hoạch |
+| Dự án AIAI (mã nguồn) [9] | Tiếng Việt, LLM + OR-Tools + OSRM, dữ liệu Huế; sửa lịch qua chat và tính lại tuyến trong ngày | Tính lại tuyến không đo hay phạt mức thay đổi, chỉ trong một ngày; không có phương tiện xe máy trong bộ giải; không tìm thấy benchmark so sánh |
 | Dự án VISTRA (mã nguồn) [10] | Trợ lý du lịch Việt Nam, benchmark 600 ca Anh–Việt | Tác giả nêu phép kiểm tra cấu trúc không chứng minh lịch trình khả thi |
 
 ### Đóng góp của đề tài
@@ -367,7 +367,7 @@ Kế hoạch hoàn tất vào 7/3/2027, phần còn lại của tháng 3 là d�
 6. S. Wishal, C. Silver. *WHADRO: Weather-Uncertainty-Aware, Hotel-Anchored Dynamic Route Optimization for One-Day Tourist Itineraries.* Bản thảo, 2026. [arXiv:2612.21082](https://arxiv.org/abs/2612.21082)
 7. Z. Ye, X. Lin. *ROAM: Retrieval-Augmented Optimization for Feasible Multi-Day Itinerary Planning.* Bản thảo, 2026. [arXiv:2611.09407](https://arxiv.org/abs/2611.09407)
 8. T. H. Le, A. Ismail, Q. P. Ha. *Ambient-Aware Tourism Itinerary Optimization Using Multi-Source Data: A Case Study of Vietnam.* EIER 2026. [doi:10.3390/engproc2026164016](https://doi.org/10.3390/engproc2026164016)
-9. *AI Travel Optimizer (AIAI).* Mã nguồn, 2026. [GitHub](https://github.com/Bthangnguyen/AIAI)
+9. *AI Travel Optimizer (AIAI).* Mã nguồn, phiên bản `44cbd01`, 12/2026. [GitHub](https://github.com/Bthangnguyen/AIAI)
 10. *VISTRA: Visual Intelligence System for Travel Recommendation & Agents.* Mã nguồn, 2026. [GitHub](https://github.com/vuog23/visual-Intelligence-system-4-travel-recommendation-agents)
 11. M. Fox, A. Gerevini, D. Long, I. Serina. *Plan Stability: Replanning versus Plan Repair.* ICAPS 2006. [AAAI](https://aaai.org/papers/icaps-06-022-plan-stability-replanning-versus-plan-repair/)
 12. T. Müller, H. Rudová, R. Barták. *Minimal Perturbation Problem in Course Timetabling.* 2005. [doi:10.1007/11593577_8](https://doi.org/10.1007/11593577_8)

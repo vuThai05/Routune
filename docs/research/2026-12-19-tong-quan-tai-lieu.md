@@ -15,7 +15,7 @@ Ngày tra cứu: 19/12/2026. Mục nào chưa đọc toàn văn hoặc chưa ki�
 | [WHADRO](https://arxiv.org/abs/2612.21082) (bản thảo, 12/2026) | Lộ trình một ngày có khung giờ và thời tiết; phạt thay đổi gồm bỏ, thêm, đảo thứ tự; có giao diện cho LLM | **Trùng trực tiếp với ý phạt thay đổi**, xem mục 2 | Toàn văn |
 | [ROAM](https://arxiv.org/abs/2611.09407) (bản thảo, 11/2026) | Nhiều ngày, thời tiết, giờ mở cửa, agent sửa theo lời nói; dùng heuristic | Hệ thống tương tự, không có CP-SAT | Tóm tắt gốc |
 | [Le và cộng sự](https://doi.org/10.3390/engproc2026164016) (EIER 2026) | CP-SAT nhiều ngày với dữ liệu môi trường Việt Nam, 200 kịch bản, 29 điểm | CP-SAT cho du lịch Việt Nam đã có | Một phần toàn văn |
-| [AIAI](https://github.com/Bthangnguyen/AIAI), [VISTRA](https://github.com/vuog23/visual-Intelligence-system-4-travel-recommendation-agents) (mã nguồn) | Trợ lý lập lịch tiếng Việt; VISTRA công bố benchmark 600 ca Anh–Việt | Sản phẩm và benchmark tiếng Việt đã có | README |
+| [AIAI](https://github.com/Bthangnguyen/AIAI), [VISTRA](https://github.com/vuog23/visual-Intelligence-system-4-travel-recommendation-agents) (mã nguồn) | Trợ lý lập lịch tiếng Việt; VISTRA công bố benchmark 600 ca Anh–Việt | Sản phẩm và benchmark tiếng Việt đã có | AIAI: mã nguồn phần liên quan; VISTRA: README |
 
 Về mô hình toán, bài toán thuộc họ Tourist Trip Design Problem / Team Orienteering Problem with Time Windows: chọn tập con điểm tham quan có điểm thưởng, trong quỹ thời gian và khung giờ mở cửa. Xem [khảo sát 2025](https://arxiv.org/abs/2512.16865). Survey của Gavalas et al. (2014), Gunawan et al. (2016) và bài constraint programming của Gedik et al. (2017) cần được đọc trước khi viết chương cơ sở lý thuyết.
 
@@ -38,6 +38,22 @@ Bài này **không** tối ưu độ giống kế hoạch cũ trong solver, khô
 WHADRO cho tín hiệu ban đầu về đánh đổi: khi tăng trọng số phạt từ 0 lên 0,3, độ xáo trộn giảm từ 0,56 xuống 0,37 và lợi ích không khác biệt có ý nghĩa so với kế hoạch tĩnh; mức phạt từ 1 trở lên làm giảm lợi ích. Kết quả này chỉ trên dữ liệu tổng hợp, một ngày, đi ô tô.
 
 Đóng góp có thể bảo vệ: **so sánh có kiểm soát bốn chiến lược sửa trên dữ liệu Hà Nội, cho chuyến xe máy nhiều ngày, kèm benchmark tiếng Việt và phân tích lỗi đầu-cuối**. Khi CP-SAT trả `OPTIMAL`, mức thay đổi là tối ưu theo mô hình; khi chỉ trả `FEASIBLE` thì không được tuyên bố như vậy ([tài liệu CP-SAT](https://developers.google.com/optimization/cp/cp_solver)).
+
+### So sánh với AIAI
+
+Đọc mã nguồn phiên bản `44cbd01` (13/12/2026), không chạy thử.
+
+| Khía cạnh | AIAI | Đề tài |
+|---|---|---|
+| Kiến trúc LLM + OR-Tools + OSRM | Có | Có, **không phải điểm khác biệt** |
+| Sửa lịch qua chat, tính lại tuyến từ vị trí hiện tại | Có, trong ngày hiện tại | Có, trên phần còn lại của cả chuyến |
+| Mức thay đổi so với lịch cũ | Không thấy đo hay đưa vào mục tiêu | Có trong mục tiêu và chỉ số |
+| Giờ mở cửa và mục bắt buộc khi tính lại | `layer4_client.re_route` không gửi `time_window` và `is_locked` | Là ràng buộc cứng |
+| Kiểm tra cuối | Kiểm tra chất lượng trước khi chèn giờ nghỉ và tính lại giờ; chủ yếu là cảnh báo | Kiểm tra độc lập trên kế hoạch cuối, chặn nếu vi phạm |
+| Giờ mở cửa | Một khung cho mỗi địa điểm | Theo thứ và ngày lễ |
+| Phương tiện trong bộ giải | Đi bộ, taxi, xe buýt | Xe máy, có đường cấm |
+| Mưa | Nút "Trời mưa" trên ứng dụng; dữ liệu thời tiết hiển thị là dữ liệu giả | Dự báo Open-Meteo; mưa cấm cả điểm và chặng đường |
+| Đánh giá | Kiểm thử phần mềm; không tìm thấy benchmark so sánh | 120 ca, bốn chiến lược sửa |
 
 ## 3. Dữ liệu và công cụ
 
