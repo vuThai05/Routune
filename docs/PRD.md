@@ -2,10 +2,6 @@
 
 | | |
 |---|---|
-| **Loại tài liệu** | Đề xuất ý tưởng khóa luận tốt nghiệp kèm yêu cầu sản phẩm (PRD) |
-| **Sinh viên / MSSV / Lớp** | *(điền)* |
-| **Giảng viên hướng dẫn** | *(điền)* |
-| **Thời gian** | 12/2026 – 3/2027, một người thực hiện |
 | **Tài liệu nền** | [Tổng quan tài liệu](research/2026-12-19-tong-quan-tai-lieu.md) |
 
 Ký hiệu **[Đã chốt]** là phạm vi do chủ đề tài quyết định. Các ngưỡng số còn lại là giá trị khởi điểm, sẽ được đo và điều chỉnh trên tập phát triển.
