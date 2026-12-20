@@ -10,7 +10,7 @@ Tài liệu này hỗ trợ [đề xuất cho Đà Lạt](PRD.md). Mục nào ch
 
 ## 2. Nghiên cứu liên quan
 
-Phần này dùng chung cho mọi địa bàn; bảng đầy đủ và mức độ đã đọc nằm ở [tổng quan của bản Hà Nội](../research/2026-12-19-tong-quan-tai-lieu.md). Các điểm chính:
+Phần này dùng chung cho mọi địa bàn; bảng đầy đủ và mức độ đã đọc nằm ở [tổng quan tài liệu chung](../research/2026-12-19-tong-quan-tai-lieu.md). Các điểm chính:
 
 - LLM đơn lẻ chưa đủ tin cậy khi có nhiều ràng buộc: GPT-4-Turbo chỉ đạt 0,6% trên [TravelPlanner](https://arxiv.org/abs/2402.01622), còn LLM kết hợp bộ giải đạt [93,9%](https://arxiv.org/abs/2404.11891).
 - Hiểu câu tự do là điểm nghẽn: [ChinaTravel](https://arxiv.org/abs/2412.13682) chỉ ghi nhận 37,0%. Điều này liên quan trực tiếp đến nhóm "người dùng tự đổi ý".
@@ -103,25 +103,25 @@ Không thấy nhà hàng, cà phê hay đồ ăn nhanh có tên trên OSM trong 
 
 ## 7. So sánh ba địa bàn
 
-Mỗi địa bàn lấy theo khung tọa độ tự chọn. Hàng "dự kiến" chỉ tính trên danh sách ở mục 6 của từng tài liệu; Hà Nội chưa có danh sách tương đương nên để trống.
+Mỗi địa bàn lấy theo khung tọa độ tự chọn. Hàng "dự kiến" chỉ tính trên danh sách ở mục 6 của từng tài liệu.
 
 | Tiêu chí | Hà Nội | Đà Nẵng – Hội An | Đà Lạt |
 |---|---|---|---|
 | Điểm du lịch trên OSM (có giờ mở cửa) | 450 (27) | 207 (16)* | 86 (12) |
-| Số điểm dự kiến | – | 50 | 40 |
-| Điểm dự kiến khác trong 5 km, trung vị | – | **4** | 11 |
-| Điểm dự kiến khác trong 20 phút, trung vị | – | **12,5** | 23 |
-| Điểm che mưa trong 20 phút, trung vị | – | 6,5 | **13** |
-| Điểm không có chỗ che mưa nào trong 20 phút | – | **5/50** | 10/40 |
-| Thời gian giữa hai điểm, trung vị | – | **37 phút** | 29 phút |
-| Ngày có mưa chiều ≥ 5 mm, tháng cao nhất | – | 22% (T9–T11) | **44% (T9)** |
-| Điểm dự kiến có sẵn giờ mở cửa | – | **17/50**, từ cơ quan du lịch | 13/40, từ trang khách sạn |
+| Số điểm dự kiến | 70 | 50 | 40 |
+| Điểm dự kiến khác trong 5 km, trung vị | 13,5 | **4** | 11 |
+| Điểm dự kiến khác trong 20 phút, trung vị | 22 | **12,5** | 23 |
+| Điểm che mưa trong 20 phút, trung vị | **16,5** | 6,5 | 13 |
+| Điểm không có chỗ che mưa nào trong 20 phút | **6/70** | 5/50 | 10/40 |
+| Thời gian giữa hai điểm, trung vị | **40 phút** | 37 phút | 29 phút |
+| Ngày có mưa chiều ≥ 5 mm, tháng cao nhất | 29% (T7) | 22% (T9–T11) | **44% (T9)** |
+| Điểm dự kiến có sẵn giờ mở cửa | 20/70, phần lớn từ OSM | **17/50**, từ cơ quan du lịch | 13/40, từ trang khách sạn |
 
 *Con số của Đà Nẵng bị thổi phồng: riêng các phế tích ở Mỹ Sơn (A1, B2, Group C…) chiếm 54 mục.
 
 Thời gian đi lấy từ máy chủ demo OSRM, profile ô tô, nhân 1,4, chưa hiệu chỉnh cho xe máy. Danh sách do đề tài tự chọn nên kết quả phụ thuộc cách chọn.
 
-**Lưu ý:** tổng số điểm trên OSM dễ gây hiểu nhầm rằng Đà Nẵng dày hơn. Trên danh sách dự kiến thì ngược lại: điểm ở trung tâm Đà Lạt nằm rất gần nhau; Đà Nẵng trải theo nhiều cụm cách xa nhau.
+**Lưu ý:** tổng số điểm trên OSM dễ gây hiểu nhầm rằng Đà Nẵng dày hơn. Trên danh sách dự kiến thì ngược lại: điểm ở trung tâm Đà Lạt nằm rất gần nhau; Đà Nẵng trải theo nhiều cụm cách xa nhau. Hà Nội có 35 điểm trung tâm nằm sát nhau, còn các điểm ngoại thành rất thưa.
 
 **Đề xuất:** Đà Nẵng – Hội An, vì cân bằng hơn giữa sự cố bên ngoài và người dùng tự đổi ý, có nhiều loại điểm và nguồn dữ liệu tốt hơn. Đà Lạt phù hợp hơn nếu muốn nhấn mạnh mưa và đường đèo. Kết luận này dựa trên số liệu địa bàn, **chưa có thử nghiệm bộ giải nào xác nhận**.
 
