@@ -62,7 +62,25 @@ Tọa độ Chùa Cầu, Mỹ Khê, Linh Ứng tra OpenStreetMap ngày 21/12/202
 - [ ] **Step 3:** Kiểm bằng Edge: câu mẫu ra đúng thẻ; câu vô nghĩa ra thông báo; "Xem trên bản đồ" đúng; Review Focus mục 3, 4.
 - [ ] **Step 4: Commit** `demo/danang/index.html`.
 
-### Task 3: README
+### Task 3: tab Lịch trình với tình huống mẫu (thời tiết, sự cố, thay đổi tự phát)
+
+**Files:** Modify `demo/danang/index.html`
+
+- [ ] **Step 1:** Lịch gốc một ngày (5 điểm: Linh Ứng, Mỹ Khê, Ngũ Hành Sơn, Chùa Cầu, Cầu Rồng; xuất phát 08:00; nghỉ ăn 60 phút từ 11:30; kết thúc trước 18:00). Dữ liệu mẫu: thời lượng, giờ mở cửa, trong nhà hay ngoài trời; thời gian di chuyển ước tính từ khoảng cách đường chim bay x 1,4 và 30 km/h.
+- [ ] **Step 2:** 7 tình huống bấm chồng được: Mưa lớn 13:00–17:00, Nắng nóng 11:00–14:00 (thời tiết); Ngũ Hành Sơn tạm đóng cửa, Kẹt xe thêm 45 phút đi Hội An (sự cố bên ngoài); Dậy muộn 1 giờ, Ở lại Mỹ Khê thêm 60 phút, Về sớm lúc 15:00 (thay đổi tự phát). Không gọi dịch vụ thời tiết.
+- [ ] **Step 3:** Sửa lịch từng phần: mục vi phạm (đóng cửa, ngoài giờ, trùng khung giờ xấu, quá giờ kết thúc) chọn cách rẻ nhất trong dời giờ (1 mỗi 15 phút), thay bằng điểm trong nhà (5), bỏ (10); mục đã khóa không bị đổi, nếu vi phạm thì báo xung đột. Hiện nhãn Giữ nguyên / Dời giờ / Thay bằng / Bỏ, lý do, tổng mức thay đổi; vẽ tuyến lên bản đồ. Nút "Đặt lại" và "Chốt lịch này".
+- [ ] **Step 4:** Kiểm bằng Edge: từng tình huống cho kết quả đúng như tính tay (mưa: Chùa Cầu và Cầu Rồng được thay; đóng cửa: Ngũ Hành Sơn được thay; về sớm: Cầu Rồng bị bỏ; khóa một mục vi phạm: báo xung đột); chồng "Dậy muộn" và "Kẹt xe" thì Cầu Rồng bị bỏ.
+- [ ] **Step 5: Commit** `demo/danang/index.html`.
+
+### Task 4: dựng lại giao diện theo skill html-anything (kiểu map-atlas)
+
+**Files:** Modify `demo/danang/index.html`
+
+- [ ] **Step 1:** Cài skill: `npx skills add clockless-org/html-anything -a claude-code -y --copy` (thư mục `.claude/skills/` và `skills-lock.json` không đưa vào commit). Dùng token Clockless, bố cục map-atlas (khung bản đồ, ngăn chi tiết, danh sách điểm, chip), responsive, focus rõ, `prefers-reduced-motion`. Giữ bản đồ trực tuyến vì đề bài cần bản đồ thật (khác khuyến nghị mặc định của skill).
+- [ ] **Step 2:** Kiểm desktop 1280 và điện thoại 390 px, không tràn ngang, mọi chức năng cũ còn chạy.
+- [ ] **Step 3: Commit** `demo/danang/index.html`.
+
+### Task 5: README
 
 **Files:** Create `demo/danang/README.md`
 

@@ -1,12 +1,15 @@
 # Demo bản đồ Đà Nẵng – Hội An
 
-Một file HTML, không cần cài đặt. **Cần Internet** (bản đồ và thư viện tải từ mạng).
+Một file HTML, không cần cài đặt. **Cần Internet** (bản đồ, thư viện và phông chữ tải từ mạng).
 
 **Chạy:** nháy đúp `index.html` (đã thử trên Edge).
 
-**Dùng:**
-- Tab **Bản đồ**: tìm địa điểm ở ô phía trên bên trái hoặc bấm chấm trên bản đồ. Di tích, danh thắng, trung tâm thương mại hiện mô hình 3D (kéo chuột để xoay, cuộn để thu phóng); cafe chỉ hiện địa chỉ và hình minh họa.
-- Tab **Gợi ý AI**: bấm câu mẫu hoặc tự gõ, rồi bấm thẻ gợi ý và "Xem trên bản đồ". Đây là gợi ý mẫu giả lập khớp từ khóa, chưa gọi AI thật.
+**Ba tab:**
+- **Bản đồ**: tìm điểm ở ô bên trái hoặc bấm chấm trên bản đồ. Di tích, danh thắng, trung tâm thương mại hiện mô hình 3D (kéo chuột để xoay, cuộn để thu phóng); cafe chỉ hiện địa chỉ và hình minh họa.
+- **Lịch trình**: lịch mẫu một ngày. Bấm một hoặc nhiều tình huống (mưa, nắng nóng, đóng cửa, kẹt xe, dậy muộn, ở lại lâu hơn, về sớm) để xem lịch được sửa từng phần, kèm nhãn Giữ nguyên / Dời giờ / Thay bằng, mức thay đổi và tuyến trên bản đồ. Bấm "Khóa" để giữ một điểm nguyên. "Đặt lại" bỏ các tình huống; "Chốt lịch này" lấy lịch hiện tại làm lịch gốc.
+- **Gợi ý AI**: bấm câu mẫu hoặc tự gõ, rồi bấm thẻ gợi ý và "Xem trên bản đồ".
+
+**Lưu ý:** gợi ý AI và việc sửa lịch đều là giả lập trên dữ liệu mẫu (giờ mở cửa, thời lượng, thời gian di chuyển ước tính); không gọi AI, dịch vụ thời tiết hay bản đồ chỉ đường.
 
 **8 điểm:** Cầu Rồng, Chùa Linh Ứng, Chùa Cầu, Ngũ Hành Sơn, Bà Nà Hills, Vincom Plaza, Bãi biển Mỹ Khê (có 3D) và LindaCoffee (cafe, không có 3D).
 

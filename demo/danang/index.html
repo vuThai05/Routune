@@ -1,66 +1,151 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-ha-style="map-atlas">
 <head>
 <meta charset="utf-8">
 <title>Demo bản đồ Đà Nẵng – Hội An</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css">
 <style>
+  :root {
+    --primary: #a03b00; --primary-container: #c94c00; --primary-fixed: #ffdbcd; --on-primary: #fff;
+    --tertiary: #4d44e3; --green: #047857; --blue: #3b82f6; --yellow: #f59e0b; --red: #b91c1c;
+    --bg: #fff8f6; --surface: #fff8f6; --surface-lowest: #fff; --surface-low: #fbf2ef; --surface-mid: #f5ece9; --surface-high: #efe6e3;
+    --fg-1: #1e1b19; --fg-2: #594138; --fg-muted: #6f564c;
+    --border: rgba(0,0,0,.06); --border-strong: rgba(0,0,0,.12); --outline: #e1bfb2;
+    --font-headline: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif; --font-body: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'SF Mono', Menlo, ui-monospace, monospace;
+    --space-xs: 4px; --space-sm: 8px; --space-md: 12px; --space-lg: 16px; --space-xl: 20px; --space-2xl: 24px; --space-3xl: 32px;
+    --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-pill: 9999px;
+    --shadow-sm: 0 1px 2px rgba(30,27,25,.04); --shadow-md: 0 4px 12px rgba(30,27,25,.08); --shadow-lg: 0 8px 24px rgba(30,27,25,.12);
+    --gradient-primary: linear-gradient(135deg, #a03b00 0%, #c94c00 100%);
+    --hh: 56px;
+  }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; font-size: 14px; }
-  header { position: fixed; top: 0; left: 0; right: 0; height: 48px; background: #0f3d5e; color: #fff; display: flex; align-items: center; gap: 4px; padding: 0 14px; z-index: 20; }
-  header b { margin-right: 16px; font-size: 15px; }
-  header button { background: none; border: 0; color: #cfe3f2; padding: 14px 12px; cursor: pointer; font-size: 14px; border-bottom: 3px solid transparent; }
-  header button.on { color: #fff; border-bottom-color: #38bdf8; }
-  .view { position: fixed; top: 48px; left: 0; right: 0; bottom: 0; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg-1); font: 400 14.5px/1.5 var(--font-body); }
+  h1, h2, h3 { font-family: var(--font-headline); letter-spacing: -.01em; margin: 0; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--tertiary); outline-offset: 2px; }
   .hidden { display: none !important; }
-  #err { position: fixed; top: 48px; left: 0; right: 0; background: #b91c1c; color: #fff; padding: 8px 12px; display: none; z-index: 30; }
-  .box { position: absolute; background: #fff; border-radius: 8px; box-shadow: 0 2px 10px #0003; z-index: 10; }
-  .box .bar, .ibar { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; font-weight: 600; }
-  .box .bar button, .ibar button { border: 0; background: none; cursor: pointer; font-size: 16px; padding: 0 4px; }
-  #search { top: 10px; left: 10px; width: 260px; }
-  #search input { width: calc(100% - 20px); margin: 0 10px 6px; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 6px; }
-  #results { max-height: 300px; overflow: auto; padding: 0 6px 8px; }
-  .item { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: none; padding: 6px 4px; text-align: left; cursor: pointer; font-size: 13px; border-radius: 4px; }
-  .item:hover { background: #eef2ff; }
-  .dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #0006; flex: none; }
-  .mk { width: 20px; height: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-  .mk.sel .dot { width: 18px; height: 18px; box-shadow: 0 0 0 3px #38bdf8; }
-  #info { position: fixed; top: 58px; right: 10px; width: 330px; z-index: 15; background: #fff; border-radius: 8px; box-shadow: 0 2px 10px #0004; }
-  #ibody { padding: 0 12px 12px; line-height: 1.5; }
-  #ibody .tag { display: inline-block; color: #fff; border-radius: 10px; padding: 0 8px; font-size: 12px; }
-  #v3d { width: 100%; height: 250px; background: linear-gradient(#bfe3ff, #eef6ff); border-radius: 6px; cursor: grab; touch-action: none; display: block; margin-bottom: 6px; }
-  #cafe svg { width: 100%; height: 150px; background: #fdf4e7; border-radius: 6px; margin-bottom: 6px; }
-  .note { color: #6b7280; font-size: 12px; margin-top: 6px; }
-  .btn { margin-top: 8px; background: #0f3d5e; color: #fff; border: 0; border-radius: 6px; padding: 7px 12px; cursor: pointer; }
-  #aiview { overflow: auto; background: #f4f7fa; }
-  #ai { max-width: 600px; margin: 0 0 0 40px; padding: 24px 0 60px; }
-  #ai h1 { font-size: 20px; margin: 0 0 4px; }
-  #ai .row { display: flex; gap: 8px; margin: 14px 0 8px; }
-  #ai input { flex: 1; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
-  #ai .go { background: #0f3d5e; color: #fff; border: 0; border-radius: 6px; padding: 0 16px; cursor: pointer; }
-  .chip { border: 1px solid #94a3b8; background: #fff; border-radius: 14px; padding: 4px 10px; margin: 0 6px 6px 0; cursor: pointer; font-size: 13px; }
-  .badge { display: inline-block; background: #fef3c7; color: #92400e; border-radius: 4px; padding: 1px 6px; font-size: 12px; }
-  .card { background: #fff; border-radius: 8px; box-shadow: 0 1px 4px #0002; padding: 10px 12px; margin-top: 10px; }
-  .card b { font-size: 15px; }
-  .card .btn { margin-top: 6px; }
-  #foot { position: fixed; left: 10px; bottom: 6px; font-size: 11px; color: #374151; background: #fffc; padding: 2px 6px; border-radius: 4px; z-index: 12; }
+  .muted { color: var(--fg-muted); font-size: 12.5px; }
+
+  .topbar { position: fixed; inset: 0 0 auto 0; height: var(--hh); background: var(--surface); border-bottom: 1px solid var(--border-strong); display: flex; align-items: center; gap: var(--space-lg); padding: 0 var(--space-lg); z-index: 30; }
+  .brand { display: flex; align-items: center; gap: var(--space-sm); font: 700 17px var(--font-headline); letter-spacing: -.01em; white-space: nowrap; }
+  .brand i { width: 26px; height: 26px; border-radius: var(--radius-sm); background: var(--gradient-primary); display: inline-block; }
+  .topbar nav { display: flex; gap: var(--space-xs); margin-left: auto; }
+  .topbar nav button { white-space: nowrap; border: 1px solid transparent; background: none; padding: 0 var(--space-lg); min-height: 40px; border-radius: var(--radius-pill); color: var(--fg-2); font-weight: 500; }
+  .topbar nav button:hover { background: var(--surface-mid); }
+  .topbar nav button[aria-current="page"] { background: var(--primary); color: var(--on-primary); }
+
+  .view { position: fixed; top: var(--hh); left: 0; right: 0; bottom: 0; }
+  #aiview { overflow: auto; background: var(--surface-low); }
+  .atlas-stage { position: absolute; inset: 0; }
+  .panel { position: absolute; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); z-index: 10; }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); padding: var(--space-md) var(--space-lg) var(--space-sm); }
+  .panel-head h2 { font-size: 16px; }
+  .icon-btn { border: 0; background: none; width: 36px; height: 36px; border-radius: var(--radius-sm); font-size: 18px; line-height: 1; color: var(--fg-2); }
+  .icon-btn:hover { background: var(--surface-mid); }
+
+  .waypoint-browser { top: var(--space-md); left: var(--space-md); width: 290px; max-height: calc(100% - 24px); display: flex; flex-direction: column; }
+  .waypoint-browser input { margin: 0 var(--space-lg) var(--space-sm); width: calc(100% - 32px); min-height: 40px; padding: 0 var(--space-md); border: 1px solid var(--outline); border-radius: var(--radius-pill); background: var(--surface-lowest); font: inherit; }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); padding: 0 var(--space-lg) var(--space-sm); }
+  .city-chip { border: 1px solid var(--outline); background: var(--surface-lowest); border-radius: var(--radius-pill); padding: 0 var(--space-md); min-height: 34px; font-size: 13px; color: var(--fg-2); text-align: left; }
+  .city-chip:hover { background: var(--surface-mid); }
+  .city-chip[aria-pressed="true"] { background: var(--primary-fixed); border-color: var(--primary); color: var(--primary); font-weight: 600; }
+  #results { overflow: auto; padding: 0 var(--space-sm) var(--space-md); }
+  .row-item { display: flex; align-items: center; gap: var(--space-sm); width: 100%; border: 0; background: none; padding: var(--space-sm); min-height: 40px; text-align: left; border-radius: var(--radius-sm); }
+  .row-item:hover { background: var(--surface-mid); }
+  .dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35); flex: none; display: inline-block; }
+
+  .mk { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 0; background: none; padding: 0; }
+  .mk .num { display: none; width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff; font: 700 12px var(--font-headline); align-items: center; justify-content: center; border: 2px solid #fff; box-shadow: var(--shadow-md); }
+  .mk.inplan .dot { display: none; } .mk.inplan .num { display: flex; } .mk.dim { opacity: .4; }
+  .mk.sel .dot { width: 18px; height: 18px; box-shadow: 0 0 0 3px var(--tertiary); }
+  @media (prefers-reduced-motion: no-preference) { .mk.sel .dot { animation: pulse 1.6s ease-out infinite; } @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(77,68,227,.55); } 100% { box-shadow: 0 0 0 14px rgba(77,68,227,0); } } }
+
+  .plan { top: var(--space-md); left: var(--space-md); width: 400px; max-height: calc(100% - 24px); display: flex; flex-direction: column; }
+  #pbody { overflow: auto; padding: 0 var(--space-lg) var(--space-lg); }
+  .plan h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--fg-muted); margin: var(--space-md) 0 var(--space-xs); }
+  .movement-note { background: var(--surface-mid); border-radius: var(--radius-md); padding: var(--space-md); margin: var(--space-md) 0; font-size: 13px; }
+  .movement-note b { font-family: var(--font-headline); }
+  .score { font: 700 22px var(--font-headline); color: var(--primary); }
+  ol.tl { list-style: none; margin: 0; padding: 0; }
+  .stop { display: grid; grid-template-columns: 62px 1fr auto; gap: var(--space-sm); background: var(--surface-lowest); border: 1px solid var(--border-strong); border-left: 4px solid var(--green); border-radius: var(--radius-md); padding: var(--space-sm) var(--space-md); }
+  .stop.shift { border-left-color: var(--yellow); } .stop.swap { border-left-color: var(--tertiary); } .stop.conflict { border-left-color: var(--red); background: #fef2f2; }
+  .stop .time { font: 600 14px var(--font-mono); } .stop .time small { display: block; color: var(--fg-muted); font-weight: 400; }
+  .stop .why { font-size: 12.5px; color: var(--fg-2); }
+  .stop .bad { font-size: 12.5px; color: var(--red); font-weight: 600; }
+  .stat { display: inline-block; border-radius: var(--radius-pill); padding: 0 var(--space-sm); font-size: 11.5px; font-weight: 600; background: #d1fae5; color: #065f46; }
+  .shift .stat { background: #fef3c7; color: #92400e; } .swap .stat { background: #e0e7ff; color: #3730a3; } .conflict .stat { background: #fee2e2; color: #991b1b; }
+  .acts { display: flex; flex-direction: column; gap: var(--space-xs); }
+  .mini { border: 1px solid var(--outline); background: var(--surface); border-radius: var(--radius-sm); padding: 0 var(--space-sm); min-height: 30px; font-size: 12px; }
+  .mini[aria-pressed="true"] { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .leg { margin: 2px 0 2px 31px; padding-left: var(--space-md); border-left: 2px dotted var(--outline); font-size: 12px; color: var(--fg-muted); min-height: 22px; display: flex; align-items: center; }
+  .leg.meal { border-left-color: var(--yellow); color: var(--fg-2); }
+  .dropped { margin-top: var(--space-sm); padding: var(--space-sm) var(--space-md); border: 1px dashed var(--red); border-radius: var(--radius-md); color: var(--red); font-size: 13px; }
+  .btn { min-height: 44px; padding: 0 var(--space-xl); border: 0; border-radius: var(--radius-pill); background: var(--gradient-primary); color: #fff; font-weight: 600; }
+  .btn.ghost { background: var(--surface-lowest); color: var(--primary); border: 1px solid var(--primary); }
+  .actions { display: flex; gap: var(--space-sm); margin-top: var(--space-lg); flex-wrap: wrap; }
+
+  .drawer { position: fixed; top: calc(var(--hh) + var(--space-md)); right: var(--space-md); width: 340px; max-height: calc(100% - var(--hh) - 24px); overflow: auto; z-index: 20; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
+  #ibody { padding: 0 var(--space-lg) var(--space-lg); }
+  #ibody .tag, .tag { display: inline-block; color: #fff; border-radius: var(--radius-pill); padding: 0 var(--space-sm); font-size: 12px; font-weight: 600; }
+  #v3d { width: 100%; height: 250px; background: linear-gradient(var(--surface-low), var(--surface-high)); border-radius: var(--radius-md); cursor: grab; touch-action: none; display: block; margin-bottom: var(--space-sm); }
+  #v3d:active { cursor: grabbing; }
+  #cafe svg { width: 100%; height: 150px; background: var(--surface-mid); border-radius: var(--radius-md); margin-bottom: var(--space-sm); }
+  .note { color: var(--fg-muted); font-size: 12.5px; margin-top: var(--space-sm); }
+
+  #ai { max-width: 640px; margin: 0 0 0 var(--space-3xl); padding: var(--space-2xl) 0 64px; }
+  #ai h1 { font-size: 26px; } .badge { display: inline-block; background: #fef3c7; color: #92400e; border-radius: var(--radius-sm); padding: 0 var(--space-sm); font-size: 12.5px; font-weight: 600; margin-top: var(--space-xs); }
+  #ai .row { display: flex; gap: var(--space-sm); margin: var(--space-lg) 0 var(--space-sm); }
+  #ai input { flex: 1; min-height: 44px; padding: 0 var(--space-lg); border: 1px solid var(--outline); border-radius: var(--radius-pill); background: var(--surface-lowest); font: inherit; }
+  .chip { border: 1px solid var(--outline); background: var(--surface-lowest); border-radius: var(--radius-pill); padding: 0 var(--space-md); min-height: 36px; margin: 0 var(--space-xs) var(--space-xs) 0; font-size: 13px; }
+  .chip:hover { background: var(--surface-mid); }
+  .card { background: var(--surface-lowest); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: var(--space-md) var(--space-lg); margin-top: var(--space-md); }
+  .card b { font: 600 16px var(--font-headline); } .card .btn { margin-top: var(--space-sm); }
+
+  .foot { position: fixed; left: var(--space-md); bottom: var(--space-sm); font-size: 11.5px; color: var(--fg-2); background: rgba(255,248,246,.9); padding: 2px var(--space-sm); border-radius: var(--radius-sm); z-index: 12; max-width: calc(100% - 140px); }
+  #err { position: fixed; top: var(--hh); left: 0; right: 0; background: var(--red); color: #fff; padding: var(--space-sm) var(--space-lg); display: none; z-index: 40; }
+
+  @media (max-width: 720px) {
+    .topbar { gap: var(--space-sm); padding: 0 var(--space-sm); } .brand span { display: none; }
+    .topbar nav button { padding: 0 var(--space-md); font-size: 13px; }
+    .waypoint-browser { right: var(--space-sm); left: var(--space-sm); width: auto; max-height: 46%; }
+    .plan { left: 0; right: 0; bottom: 0; top: auto; width: auto; max-height: 56%; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+    .drawer { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 62%; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+    #v3d { height: 200px; } #ai { margin: 0 var(--space-lg); } .foot { display: none; }
+  }
 </style>
 </head>
 <body>
-<header><b>Đà Nẵng – Hội An</b><button data-tab="map" class="on">Bản đồ</button><button data-tab="ai">Gợi ý AI</button></header>
-<div id="err"></div>
-<div id="mapview" class="view">
-  <div id="map" style="position:absolute;inset:0"></div>
-  <div id="search" class="box"><div class="bar"><span>Tìm địa điểm</span><button id="stoggle" title="Thu gọn">–</button></div>
-    <div id="sbody"><input id="q" placeholder="Tên, loại hoặc địa chỉ…" autocomplete="off"><div id="results"></div></div></div>
-</div>
-<div id="aiview" class="view hidden"><div id="ai">
+<header class="topbar"><div class="brand"><i></i><span>Đà Nẵng – Hội An</span></div>
+  <nav aria-label="Điều hướng"><button data-tab="map" aria-current="page">Bản đồ</button><button data-tab="plan">Lịch trình</button><button data-tab="ai">Gợi ý AI</button></nav></header>
+<div id="err" role="alert"></div>
+<main id="mapview" class="view map-shell">
+  <div id="map" class="atlas-stage" aria-label="Bản đồ"></div>
+  <aside id="search" class="panel waypoint-browser" aria-label="Tìm địa điểm">
+    <div class="panel-head"><h2>Điểm tham quan</h2><button class="icon-btn" id="stoggle" title="Thu gọn" aria-label="Thu gọn">–</button></div>
+    <div id="sbody" style="display:flex;flex-direction:column;min-height:0"><input id="q" placeholder="Tìm theo tên, loại, địa chỉ…" autocomplete="off" aria-label="Tìm địa điểm"><div class="chips" id="tchips"></div><div id="results"></div></div>
+  </aside>
+  <aside id="plan" class="panel plan hidden" aria-label="Lịch trình một ngày">
+    <div class="panel-head"><h2>Lịch trình một ngày</h2><button class="icon-btn" id="ptoggle" title="Thu gọn" aria-label="Thu gọn">–</button></div>
+    <div id="pbody">
+      <div class="muted">Dữ liệu mẫu giả lập: thời lượng, giờ mở cửa và thời gian di chuyển là ước tính, không lấy từ dịch vụ thời tiết hay bản đồ. Bấm một hoặc nhiều tình huống để xem lịch được sửa từng phần.</div>
+      <div id="scen"></div>
+      <div class="movement-note" id="psum" aria-live="polite"></div>
+      <ol class="tl" id="tl"></ol><div id="pdrop"></div>
+      <div class="actions"><button class="btn ghost" id="preset">Đặt lại</button><button class="btn" id="pcommit">Chốt lịch này</button></div>
+    </div>
+  </aside>
+</main>
+<section id="aiview" class="view hidden"><div id="ai">
   <h1>Gợi ý của AI</h1><span class="badge">Gợi ý mẫu (giả lập, chưa gọi AI thật)</span>
-  <div class="row"><input id="aq" placeholder="Ví dụ: đi Đà Nẵng một ngày, thích biển và cầu nổi tiếng" autocomplete="off"><button class="go" id="ago">Gợi ý</button></div>
-  <div id="chips"></div><div id="cards"></div></div></div>
-<div id="info" class="hidden"><div class="ibar"><span id="ititle"></span><span><button id="itoggle" title="Thu gọn">–</button><button id="iclose" title="Đóng">×</button></span></div><div id="ibody"></div></div>
-<div id="foot">© OpenStreetMap contributors, OpenFreeMap · Mô hình 3D tự dựng, chỉ mang tính minh họa</div>
+  <div class="row"><input id="aq" placeholder="Ví dụ: đi Đà Nẵng một ngày, thích biển và cầu nổi tiếng" autocomplete="off" aria-label="Yêu cầu gợi ý"><button class="btn" id="ago">Gợi ý</button></div>
+  <div id="chips"></div><div id="cards"></div></div></section>
+<aside id="info" class="drawer place-drawer hidden" aria-label="Chi tiết địa điểm"><div class="panel-head"><h2 id="ititle"></h2><span><button class="icon-btn" id="itoggle" title="Thu gọn" aria-label="Thu gọn">–</button><button class="icon-btn" id="iclose" title="Đóng" aria-label="Đóng">×</button></span></div><div id="ibody"></div></aside>
+<div class="foot">© OpenStreetMap contributors, OpenFreeMap · Mô hình 3D tự dựng, chỉ mang tính minh họa</div>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
 <script type="module">
 const $ = id => document.getElementById(id);
@@ -73,10 +158,10 @@ if (typeof maplibregl === 'undefined') fail('Không tải được thư viện b
 if (THREE && typeof maplibregl !== 'undefined') {
   // ---------- Dữ liệu ----------
   const TYPES = {
-    heritage: { label: 'Di tích', color: '#b45309' },
-    scenic: { label: 'Danh thắng', color: '#15803d' },
-    mall: { label: 'Trung tâm thương mại', color: '#2563eb' },
-    cafe: { label: 'Cafe', color: '#92400e' },
+    heritage: { label: 'Di tích', color: '#a03b00' },
+    scenic: { label: 'Danh thắng', color: '#047857' },
+    mall: { label: 'Trung tâm thương mại', color: '#4d44e3' },
+    cafe: { label: 'Cafe', color: '#7c4a03' },
   };
   // model: khóa trong BUILD, null = chỉ hiện địa chỉ. tags: từ khóa (không dấu) cho gợi ý mẫu.
   const PLACES = [
@@ -253,51 +338,150 @@ if (THREE && typeof maplibregl !== 'undefined') {
     el.addEventListener('wheel', e => { if (e.target.id !== 'v3d' || !V.pivot) return; e.preventDefault(); V.dist = Math.max(V.base * 0.4, Math.min(V.base * 2.5, V.dist * (e.deltaY > 0 ? 1.1 : 0.9))); V.camera.position.set(0, V.dist * 0.45 + 10, V.dist); }, { passive: false });
   }
 
-  // ---------- Bản đồ phẳng ----------
+  // ---------- Bộ máy xếp và sửa lịch ----------
+  const COST = { drop: 10, swap: 5, shiftPer15: 1 };
+  const META = { // dur: phút tham quan; out: ngoài trời; open: [mở, đóng] tính bằng phút (dữ liệu mẫu)
+    'linh-ung': { dur: 60, out: true }, 'my-khe': { dur: 60, out: true },
+    'ngu-hanh-son': { dur: 90, out: true, open: [420, 1020] }, 'chua-cau': { dur: 60, out: true, open: [480, 1020] },
+    'cau-rong': { dur: 30, out: true }, 'vincom': { dur: 60, out: false, open: [570, 1320] }, 'linda-coffee': { dur: 45, out: false, open: [420, 1320] },
+  };
+  const BASE_IDS = ['linh-ung', 'my-khe', 'ngu-hanh-son', 'chua-cau', 'cau-rong'];
+  const INDOOR = ['vincom', 'linda-coffee'];
+  const SCEN = [
+    { id: 'rain', cause: 'Thời tiết', title: 'Mưa lớn 13:00–17:00', win: [780, 1020, 'Mưa lớn 13:00–17:00'] },
+    { id: 'heat', cause: 'Thời tiết', title: 'Nắng nóng 11:00–14:00', win: [660, 840, 'Nắng nóng 11:00–14:00'] },
+    { id: 'close', cause: 'Sự cố bên ngoài', title: 'Ngũ Hành Sơn tạm đóng cửa', closed: 'ngu-hanh-son' },
+    { id: 'jam', cause: 'Sự cố bên ngoài', title: 'Kẹt xe, đi Hội An chậm thêm 45 phút', delay: ['chua-cau', 45] },
+    { id: 'late', cause: 'Thay đổi tự phát', title: 'Dậy muộn 1 giờ', start: 540 },
+    { id: 'stay', cause: 'Thay đổi tự phát', title: 'Ở lại Mỹ Khê thêm 60 phút', stay: ['my-khe', 60] },
+    { id: 'early', cause: 'Thay đổi tự phát', title: 'Muốn về sớm lúc 15:00', end: 900 },
+  ];
+  const hm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  function makeEngine(P) { // P(id) -> { lat, lon, name }
+    const hav = (a, b) => { const R = 6371, d = x => x * Math.PI / 180, dl = d(b.lat - a.lat), dn = d(b.lon - a.lon);
+      const h = Math.sin(dl / 2) ** 2 + Math.cos(d(a.lat)) * Math.cos(d(b.lat)) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+    const travel = (a, b) => Math.max(5, Math.round(hav(P(a), P(b)) * 1.4 / 30 * 60 / 5) * 5); // đường chim bay x 1,4, 30 km/h
+    const ctxFrom = active => {
+      const c = { start: 480, end: 1080, wins: [], closed: new Set(), delay: {}, stay: {} };
+      for (const sc of SCEN.filter(s => active.has(s.id))) {
+        if (sc.win) c.wins.push({ a: sc.win[0], b: sc.win[1], why: sc.win[2] });
+        if (sc.closed) c.closed.add(sc.closed);
+        if (sc.delay) c.delay[sc.delay[0]] = (c.delay[sc.delay[0]] || 0) + sc.delay[1];
+        if (sc.start) c.start = Math.max(c.start, sc.start);
+        if (sc.stay) c.stay[sc.stay[0]] = (c.stay[sc.stay[0]] || 0) + sc.stay[1];
+        if (sc.end) c.end = Math.min(c.end, sc.end);
+      }
+      return c;
+    };
+    function build(stops, ctx) {
+      let t = ctx.start, prev = null, lunch = false; const items = [];
+      for (const s of stops) {
+        const m = META[s.id];
+        if (!lunch && prev && t >= 690) { items.push({ kind: 'lunch', start: t, end: t + 60 }); t += 60; lunch = true; }
+        const go = prev ? travel(prev, s.id) + (ctx.delay[s.id] || 0) : 0;
+        if (go) items.push({ kind: 'travel', start: t, end: t + go });
+        t += go; t = Math.max(t, s.notBefore || 0, m.open ? m.open[0] : 0);
+        const it = { kind: 'stop', id: s.id, start: t, end: t + m.dur + (ctx.stay[s.id] || 0), bad: [], wins: [] };
+        if (ctx.closed.has(s.id)) it.bad.push('Đóng cửa do sự cố');
+        if (m.open && (it.start < m.open[0] || it.end > m.open[1])) it.bad.push(`Ngoài giờ mở cửa (${hm(m.open[0])}–${hm(m.open[1])})`);
+        if (m.out) for (const w of ctx.wins) if (it.start < w.b && it.end > w.a) { it.bad.push(w.why); it.wins.push(w); }
+        if (it.end > ctx.end) it.bad.push(`Quá giờ kết thúc ${hm(ctx.end)}`);
+        items.push(it); t = it.end; prev = s.id;
+      }
+      return items;
+    }
+    const stopOf = (items, id) => items.find(i => i.kind === 'stop' && i.id === id);
+    function repair(base, ctx, locks) {
+      let stops = base.map(s => ({ id: s.id })); const log = [], accepted = new Set(); let items;
+      for (let n = 0; n < 20; n++) {
+        items = build(stops, ctx);
+        const v = items.find(i => i.kind === 'stop' && i.bad.length && !accepted.has(i.id));
+        if (!v) break;
+        if (locks.has(v.id)) { accepted.add(v.id); continue; }
+        const idx = stops.findIndex(s => s.id === v.id), cands = [];
+        const clean = (arr, id) => { const it = stopOf(build(arr, ctx), id); return it && !it.bad.length; };
+        if (v.wins.length && v.bad.length === v.wins.length) { // chỉ vướng khung giờ xấu: thử dời
+          const nb = Math.max(...v.wins.map(w => w.b)), arr = stops.map((s, i) => i === idx ? { ...s, notBefore: nb } : s);
+          if (clean(arr, v.id)) cands.push({ cost: Math.ceil((stopOf(build(arr, ctx), v.id).start - v.start) / 15) * COST.shiftPer15, arr, rec: { type: 'shift', id: v.id, to: nb } });
+        }
+        for (const alt of INDOOR) {
+          if (stops.some(s => s.id === alt) || ctx.closed.has(alt) || v.bad.some(b => b.startsWith('Quá giờ'))) continue;
+          const arr = stops.map((s, i) => i === idx ? { id: alt } : s);
+          if (clean(arr, alt)) cands.push({ cost: COST.swap, arr, rec: { type: 'swap', id: v.id, to: alt } });
+        }
+        cands.push({ cost: COST.drop, arr: stops.filter((_, i) => i !== idx), rec: { type: 'drop', id: v.id } });
+        cands.sort((a, b) => a.cost - b.cost); const best = cands[0];
+        best.rec.why = v.bad.join('; '); log.push(best.rec); stops = best.arr;
+      }
+      return { stops, items, log };
+    }
+    function plan(active, locks, baseIds = BASE_IDS) {
+      const base = baseIds.map(id => ({ id })), bItems = build(base, ctxFrom(new Set()));
+      const r = repair(base, ctxFrom(active), locks), conflicts = r.items.filter(i => i.kind === 'stop' && i.bad.length);
+      let cost = 0; const stat = {};
+      for (const it of r.items) if (it.kind === 'stop') {
+        const sw = r.log.find(l => l.type === 'swap' && l.to === it.id), b = stopOf(bItems, it.id);
+        if (sw) { stat[it.id] = { s: 'swap', note: `Thay cho ${P(sw.id).name}: ${sw.why}`, from: sw.id }; cost += COST.swap; }
+        else if (b && Math.abs(b.start - it.start) >= 5) { const d = it.start - b.start; stat[it.id] = { s: 'shift', note: `${d > 0 ? 'Dời muộn' : 'Dời sớm'} ${Math.abs(d)} phút`, d }; cost += Math.ceil(Math.abs(d) / 15) * COST.shiftPer15; }
+        else stat[it.id] = { s: 'keep', note: 'Giữ nguyên' };
+      }
+      const dropped = r.log.filter(l => l.type === 'drop').map(l => ({ id: l.id, why: l.why })); cost += dropped.length * COST.drop;
+      return { items: r.items, stat, dropped, conflicts, cost, base: bItems, stops: r.items.filter(i => i.kind === 'stop').map(i => i.id) };
+    }
+    return { plan, build, ctxFrom, travel };
+  }
+
+  // ---------- Bản đồ phẳng + điểm ----------
   const map = new maplibregl.Map({ container: 'map', style: 'https://tiles.openfreemap.org/styles/liberty', center: [108.2, 16.0], zoom: 9, pitch: 0, dragRotate: false, pitchWithRotate: false, touchPitch: false });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
   map.on('error', () => { if (!map.loaded()) fail('Không tải được nền bản đồ. Kiểm tra kết nối Internet.'); });
-  const bounds = PLACES.reduce((b, p) => b.extend([p.lon, p.lat]), new maplibregl.LngLatBounds());
-  map.fitBounds(bounds, { padding: { top: 60, bottom: 60, left: 300, right: 380 }, duration: 0 });
-
+  const pad = () => innerWidth <= 720 ? { top: 80, bottom: 260, left: 30, right: 30 } : { top: 70, bottom: 70, left: 440, right: 400 };
+  const fitAll = ids => { const b = new maplibregl.LngLatBounds(); for (const p of PLACES.filter(x => !ids || ids.includes(x.id))) b.extend([p.lon, p.lat]); map.fitBounds(b, { padding: pad(), duration: 0, maxZoom: 15 }); };
+  fitAll();
+  const place = id => PLACES.find(p => p.id === id);
   const dot = p => `<span class="dot" style="background:${TYPES[p.type].color}"></span>`;
-  const markers = {};
+  let tab = 'map', current = null; const markers = {}, hiddenTypes = new Set();
   for (const p of PLACES) {
-    const el = document.createElement('div'); el.className = 'mk'; el.title = p.name; el.innerHTML = dot(p);
-    el.onclick = () => select(p.id);
+    const el = document.createElement('button'); el.className = 'mk'; el.title = p.name; el.setAttribute('aria-label', p.name);
+    el.innerHTML = dot(p) + '<span class="num"></span>'; el.onclick = () => select(p.id);
     markers[p.id] = el; new maplibregl.Marker({ element: el }).setLngLat([p.lon, p.lat]).addTo(map);
   }
 
-  // ---------- Tìm kiếm ----------
+  // ---------- Tìm kiếm + chip lọc ----------
   function renderResults() {
     const q = norm($('q').value.trim());
-    const list = PLACES.filter(p => norm(`${p.name} ${TYPES[p.type].label} ${p.address || ''}`).includes(q));
-    $('results').innerHTML = list.length ? '' : '<div class="note" style="padding:6px">Không có địa điểm phù hợp.</div>';
-    for (const p of list) { const b = document.createElement('button'); b.className = 'item'; b.innerHTML = dot(p) + esc(p.name); b.onclick = () => select(p.id); $('results').append(b); }
+    const list = PLACES.filter(p => !hiddenTypes.has(p.type) && norm(`${p.name} ${TYPES[p.type].label} ${p.address || ''}`).includes(q));
+    $('results').innerHTML = list.length ? '' : '<div class="note" style="padding:8px">Không có địa điểm phù hợp.</div>';
+    for (const p of list) { const b = document.createElement('button'); b.className = 'row-item'; b.innerHTML = dot(p) + esc(p.name); b.onclick = () => select(p.id); $('results').append(b); }
+    for (const p of PLACES) markers[p.id].style.display = hiddenTypes.has(p.type) ? 'none' : '';
+  }
+  for (const k in TYPES) {
+    const c = document.createElement('button'); c.className = 'city-chip'; c.textContent = TYPES[k].label; c.setAttribute('aria-pressed', 'true');
+    c.onclick = () => { hiddenTypes.has(k) ? hiddenTypes.delete(k) : hiddenTypes.add(k); c.setAttribute('aria-pressed', String(!hiddenTypes.has(k))); renderResults(); };
+    $('tchips').append(c);
   }
   $('q').oninput = renderResults; renderResults();
   $('stoggle').onclick = () => { const h = $('sbody').classList.toggle('hidden'); $('stoggle').textContent = h ? '+' : '–'; };
 
-  // ---------- Lớp thông tin ----------
-  let tab = 'map', current = null;
-  const CUP = `<svg viewBox="0 0 200 150" role="img" aria-label="Minh họa ly cà phê"><ellipse cx="100" cy="122" rx="62" ry="9" fill="#e8d5b5"/><path d="M62 60h76v34a38 30 0 0 1-76 0z" fill="#fff" stroke="#92400e" stroke-width="4"/><path d="M138 70h12a14 14 0 0 1 0 28h-14" fill="none" stroke="#92400e" stroke-width="5"/><ellipse cx="100" cy="60" rx="38" ry="8" fill="#6b3f1d"/><path d="M84 46c-6-8 6-12 0-20M104 46c-6-8 6-12 0-20M122 46c-6-8 6-12 0-20" fill="none" stroke="#b89b7a" stroke-width="3" stroke-linecap="round"/></svg>`;
-  function select(id) {
-    const p = PLACES.find(x => x.id === id); if (!p) return false;
+  // ---------- Ngăn chi tiết địa điểm ----------
+  const CUPSVG = '<svg viewBox="0 0 200 150" role="img" aria-label="Minh họa ly cà phê"><ellipse cx="100" cy="122" rx="62" ry="9" fill="#e8d5b5"/><path d="M62 60h76v34a38 30 0 0 1-76 0z" fill="#fff" stroke="#92400e" stroke-width="4"/><path d="M138 70h12a14 14 0 0 1 0 28h-14" fill="none" stroke="#92400e" stroke-width="5"/><ellipse cx="100" cy="60" rx="38" ry="8" fill="#6b3f1d"/><path d="M84 46c-6-8 6-12 0-20M104 46c-6-8 6-12 0-20M122 46c-6-8 6-12 0-20" fill="none" stroke="#b89b7a" stroke-width="3" stroke-linecap="round"/></svg>';
+  function select(id, o = {}) {
+    const p = place(id); if (!p) return false;
     stopViewer(); current = id;
     for (const k in markers) markers[k].classList.toggle('sel', k === id);
     const t = TYPES[p.type];
     $('ititle').textContent = p.name;
     $('ibody').innerHTML =
-      (p.model ? '<canvas id="v3d"></canvas>' : `<div id="cafe">${CUP}</div>`) +
+      (p.model ? '<canvas id="v3d" aria-label="Mô hình 3D, kéo để xoay"></canvas>' : `<div id="cafe">${CUPSVG}</div>`) +
       `<span class="tag" style="background:${t.color}">${t.label}</span> ${esc(p.desc)}` +
       (p.hours ? `<div>Giờ mở cửa (tham khảo): ${esc(p.hours)}</div>` : '') +
       (p.address ? `<div>Địa chỉ: ${esc(p.address)}</div><div class="note">Theo OpenStreetMap, chưa xác minh tại chỗ. Hình chỉ là minh họa.</div>` : '') +
       `<div class="note">${p.model ? 'Mô hình 3D tự dựng, không đúng tỷ lệ chi tiết. Kéo chuột để xoay, cuộn để thu phóng.' : 'Không có mô hình 3D cho loại điểm này.'}</div>` +
-      (tab === 'ai' ? '<button class="btn" id="gomap">Xem trên bản đồ</button>' : '');
-    $('info').classList.remove('hidden'); $('itoggle').textContent = '–';
+      (tab === 'ai' ? '<div class="actions"><button class="btn" id="gomap">Xem trên bản đồ</button></div>' : '');
+    $('info').classList.remove('hidden'); $('itoggle').textContent = '–'; $('ibody').classList.remove('hidden');
     if (p.model) startViewer(p.model);
     if ($('gomap')) $('gomap').onclick = () => { showTab('map'); map.flyTo({ center: [p.lon, p.lat], zoom: 15 }); };
-    if (tab === 'map') map.flyTo({ center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 13) });
+    if (tab !== 'ai' && o.fly !== false) map.flyTo({ center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 13) });
     return true;
   }
   function closeInfo() { stopViewer(); current = null; $('info').classList.add('hidden'); for (const k in markers) markers[k].classList.remove('sel'); }
@@ -305,8 +489,67 @@ if (THREE && typeof maplibregl !== 'undefined') {
   $('itoggle').onclick = () => {
     const hide = !$('ibody').classList.contains('hidden');
     $('ibody').classList.toggle('hidden', hide); $('itoggle').textContent = hide ? '+' : '–';
-    if (hide) V.running = false; else if (current && PLACES.find(x => x.id === current).model) { V.running = true; requestAnimationFrame(frame); }
+    if (hide) V.running = false; else if (current && place(current).model) { V.running = true; requestAnimationFrame(frame); }
   };
+
+  // ---------- Lịch trình + tình huống (giả lập) ----------
+  const eng = makeEngine(place);
+  const PS = { active: new Set(), locks: new Set(), base: BASE_IDS.slice() };
+  let result = null;
+  const STAT = { keep: 'Giữ nguyên', shift: 'Dời giờ', swap: 'Thay bằng' };
+  function buildScenarioChips() {
+    const groups = [...new Set(SCEN.map(s => s.cause))];
+    for (const g of groups) {
+      const h = document.createElement('h3'); h.textContent = g; $('scen').append(h);
+      const wrap = document.createElement('div'); wrap.className = 'chips'; wrap.style.padding = '0';
+      for (const s of SCEN.filter(x => x.cause === g)) {
+        const c = document.createElement('button'); c.className = 'city-chip'; c.textContent = s.title; c.dataset.sc = s.id; c.setAttribute('aria-pressed', 'false');
+        c.onclick = () => toggleScenario(s.id); wrap.append(c);
+      }
+      $('scen').append(wrap);
+    }
+  }
+  function toggleScenario(id) { PS.active.has(id) ? PS.active.delete(id) : PS.active.add(id); renderPlan(); }
+  function renderPlan() {
+    result = eng.plan(PS.active, PS.locks, PS.base);
+    document.querySelectorAll('[data-sc]').forEach(c => c.setAttribute('aria-pressed', String(PS.active.has(c.dataset.sc))));
+    const confl = new Set(result.conflicts.map(c => c.id)), tl = $('tl'); tl.innerHTML = '';
+    for (const it of result.items) {
+      const li = document.createElement('li');
+      if (it.kind === 'travel') { li.className = 'leg'; li.textContent = `Di chuyển khoảng ${it.end - it.start} phút`; }
+      else if (it.kind === 'lunch') { li.className = 'leg meal'; li.textContent = `${hm(it.start)}–${hm(it.end)} Nghỉ ăn trưa`; }
+      else {
+        const p = place(it.id), st = result.stat[it.id], bad = confl.has(it.id);
+        li.className = 'stop ' + (bad ? 'conflict' : st.s);
+        li.innerHTML = `<div class="time">${hm(it.start)}<small>–${hm(it.end)}</small></div><div><b>${esc(p.name)}</b> <span class="stat">${bad ? 'Xung đột' : STAT[st.s]}</span>${st.s === 'keep' ? '' : `<div class="why">${esc(st.note)}</div>`}${bad ? `<div class="bad">Đang được khóa nên không tự đổi: ${esc(it.bad.join('; '))}</div>` : ''}</div><div class="acts"><button class="mini" data-lock="${it.id}" aria-pressed="${PS.locks.has(it.id)}">${PS.locks.has(it.id) ? 'Đã khóa' : 'Khóa'}</button><button class="mini" data-view="${it.id}">Xem</button></div>`;
+      }
+      tl.append(li);
+    }
+    tl.querySelectorAll('[data-lock]').forEach(b => b.onclick = () => { const id = b.dataset.lock; PS.locks.has(id) ? PS.locks.delete(id) : PS.locks.add(id); renderPlan(); });
+    tl.querySelectorAll('[data-view]').forEach(b => b.onclick = () => select(b.dataset.view));
+    $('pdrop').innerHTML = result.dropped.map(d => `<div class="dropped">Đã bỏ: <b>${esc(place(d.id).name)}</b> (${esc(d.why)})</div>`).join('');
+    const nSwap = Object.values(result.stat).filter(s => s.s === 'swap').length, nShift = Object.values(result.stat).filter(s => s.s === 'shift').length, last = result.items[result.items.length - 1];
+    $('psum').innerHTML = PS.active.size
+      ? `<div><b>Tình huống:</b> ${[...PS.active].map(id => esc(SCEN.find(s => s.id === id).title)).join(' · ')}</div><div>Mức thay đổi: <span class="score">${result.cost}</span> (thay ${nSwap} · dời giờ ${nShift} · bỏ ${result.dropped.length}). Kết thúc lúc ${hm(last.end)}.</div>${result.conflicts.length ? `<div class="bad" style="color:var(--red)">${result.conflicts.length} mục bị khóa đang vi phạm ràng buộc.</div>` : ''}`
+      : `<div><b>Lịch gốc:</b> ${result.stops.length} điểm, kết thúc lúc ${hm(last.end)}. Mức thay đổi: <span class="score">0</span>.</div><div class="muted">Khóa một mục để giữ nó nguyên khi lịch được sửa.</div>`;
+    renderRoute();
+  }
+  function renderRoute() {
+    const on = tab === 'plan' && result;
+    result && result.stops.forEach((id, i) => { markers[id].querySelector('.num').textContent = i + 1; });
+    for (const id in markers) { markers[id].classList.toggle('inplan', !!on && result.stops.includes(id)); markers[id].classList.toggle('dim', !!on && !result.stops.includes(id)); }
+    const src = map.getSource && map.getSource('route');
+    if (src) { src.setData({ type: 'Feature', geometry: { type: 'LineString', coordinates: on ? result.stops.map(id => [place(id).lon, place(id).lat]) : [] } }); }
+  }
+  map.on('load', () => {
+    map.addSource('route', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [] } } });
+    map.addLayer({ id: 'route-line', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#a03b00', 'line-width': 4, 'line-dasharray': [2, 1.5], 'line-opacity': 0.85 } });
+    renderRoute();
+  });
+  $('preset').onclick = () => { PS.active.clear(); PS.locks.clear(); renderPlan(); };
+  $('pcommit').onclick = () => { PS.base = result.stops.slice(); PS.active.clear(); renderPlan(); };
+  $('ptoggle').onclick = () => { const h = $('pbody').classList.toggle('hidden'); $('ptoggle').textContent = h ? '+' : '–'; };
+  buildScenarioChips(); renderPlan();
 
   // ---------- Gợi ý AI (giả lập: khớp từ khóa, không gọi mô hình thật) ----------
   const SAMPLES = ['Đi Đà Nẵng một ngày, thích biển và cầu nổi tiếng', 'Muốn xem di tích và văn hóa ở Hội An', 'Trời mưa, cần chỗ mua sắm có máy lạnh', 'Thích ngắm cảnh núi và chùa', 'Tìm quán cà phê để nghỉ'];
@@ -329,15 +572,17 @@ if (THREE && typeof maplibregl !== 'undefined') {
   $('ago').onclick = () => runSuggest($('aq').value);
   $('aq').onkeydown = e => { if (e.key === 'Enter') runSuggest($('aq').value); };
 
+
   // ---------- Điều hướng ----------
   function showTab(t) {
     tab = t;
-    document.querySelectorAll('header button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-    $('mapview').classList.toggle('hidden', t !== 'map'); $('aiview').classList.toggle('hidden', t !== 'ai');
-    if (t === 'map') map.resize();
+    document.querySelectorAll('.topbar nav button').forEach(b => b.dataset.tab === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+    $('mapview').classList.toggle('hidden', t === 'ai'); $('aiview').classList.toggle('hidden', t !== 'ai');
+    $('search').classList.toggle('hidden', t !== 'map'); $('plan').classList.toggle('hidden', t !== 'plan');
+    if (t !== 'ai') { map.resize(); renderRoute(); if (t === 'plan' && result) fitAll(result.stops); }
   }
-  document.querySelectorAll('header button').forEach(b => b.onclick = () => { showTab(b.dataset.tab); if (current) select(current); });
-  window.__demo = { map, select, showTab, runSuggest, suggest, places: PLACES, current: () => current, models: () => V.scene.children.filter(c => c.isGroup).length, running: () => V.running };
+  document.querySelectorAll('.topbar nav button').forEach(b => b.onclick = () => { showTab(b.dataset.tab); if (current) select(current, { fly: false }); });
+  window.__demo = { map, select, showTab, runSuggest, suggest, toggleScenario, lock: id => { PS.locks.has(id) ? PS.locks.delete(id) : PS.locks.add(id); renderPlan(); }, reset: () => $('preset').click(), commit: () => $('pcommit').click(), plan: () => result, places: PLACES, current: () => current, models: () => V.scene.children.filter(c => c.isGroup).length, running: () => V.running };
 }
 </script>
 </body>
