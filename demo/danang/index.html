@@ -29,7 +29,7 @@
   #info { position: fixed; top: 58px; right: 10px; width: 330px; z-index: 15; background: #fff; border-radius: 8px; box-shadow: 0 2px 10px #0004; }
   #ibody { padding: 0 12px 12px; line-height: 1.5; }
   #ibody .tag { display: inline-block; color: #fff; border-radius: 10px; padding: 0 8px; font-size: 12px; }
-  #v3d { width: 100%; height: 230px; background: linear-gradient(#bfe3ff, #eef6ff); border-radius: 6px; cursor: grab; touch-action: none; display: block; margin-bottom: 6px; }
+  #v3d { width: 100%; height: 250px; background: linear-gradient(#bfe3ff, #eef6ff); border-radius: 6px; cursor: grab; touch-action: none; display: block; margin-bottom: 6px; }
   #cafe svg { width: 100%; height: 150px; background: #fdf4e7; border-radius: 6px; margin-bottom: 6px; }
   .note { color: #6b7280; font-size: 12px; margin-top: 6px; }
   .btn { margin-top: 8px; background: #0f3d5e; color: #fff; border: 0; border-radius: 6px; padding: 7px 12px; cursor: pointer; }
@@ -93,59 +93,125 @@ if (THREE && typeof maplibregl !== 'undefined') {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   // ---------- Mô hình 3D dựng bằng mã (y hướng lên, đáy ở y = 0, đơn vị mét) ----------
-  const mat = (c, o) => new THREE.MeshLambertMaterial(o ? { color: c, transparent: true, opacity: o } : { color: c });
+  const mat = (c, o) => new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide, ...(o ? { transparent: true, opacity: o } : {}) });
   const put = (g, mesh, x, y, z) => { mesh.position.set(x, y, z); g.add(mesh); return mesh; };
   const box = (g, w, h, d, c, x, y, z, o) => put(g, new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c, o)), x, y + h / 2, z);
   const cyl = (g, rt, rb, h, c, x, y, z, seg = 24) => put(g, new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(c)), x, y + h / 2, z);
   const cone = (g, r, h, c, x, y, z, seg = 24) => cyl(g, 0, r, h, c, x, y, z, seg);
-  const ball = (g, r, c, x, y, z) => put(g, new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), mat(c)), x, y, z);
+  const ball = (g, r, c, x, y, z, sx = 1, sy = 1, sz = 1) => { const m = put(g, new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), mat(c)), x, y, z); m.scale.set(sx, sy, sz); return m; };
+  const V3 = p => new THREE.Vector3(...p);
+  const tube = (g, pts, r, c, x = 0, y = 0, z = 0, seg = 32) => put(g, new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(V3)), seg, r, 8), mat(c)), x, y, z);
+  const lathe = (g, prof, c, x, y, z, seg = 32) => put(g, new THREE.Mesh(new THREE.LatheGeometry(prof.map(([r, h]) => new THREE.Vector2(r, h)), seg), mat(c)), x, y, z);
+  // mái đầu hồi: lăng trụ tam giác dài len (trục x), rộng w, cao h
+  const prism = (g, len, w, h, c, x, y, z) => {
+    const sh = new THREE.Shape(); sh.moveTo(-w / 2, 0); sh.lineTo(w / 2, 0); sh.lineTo(0, h); sh.closePath();
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: len, bevelEnabled: false }); geo.rotateY(Math.PI / 2); geo.translate(-len / 2, 0, 0);
+    return put(g, new THREE.Mesh(geo, mat(c)), x, y, z);
+  };
+  const hash = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
+  const sign = (g, text, w, h, fg, bg, x, y, z) => { // biển chữ bằng canvas
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = Math.round(256 * h / w);
+    const cx = cv.getContext('2d'); cx.fillStyle = bg; cx.fillRect(0, 0, cv.width, cv.height);
+    cx.fillStyle = fg; cx.font = `bold ${cv.height * 0.6}px sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(text, cv.width / 2, cv.height / 2);
+    return put(g, new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv) })), x, y, z);
+  };
+  const palm = (g, x, z, k) => { // dừa: thân cong + 6 tàu lá rủ
+    tube(g, [[x, 1, z], [x + 1.2, 8, z], [x + 3, 15, z]], 0.6, 0x7a5a3a, 0, 0, 0, 12);
+    for (let i = 0; i < 6; i++) { const f = new THREE.Group(); f.position.set(x + 3, 15, z); f.rotation.y = i * Math.PI / 3 + k; g.add(f); tube(f, [[0, 0, 0], [4, 2, 0], [8, -1.5, 0]], 0.35, 0x2f9e44, 0, 0, 0, 8); }
+  };
 
   const BUILD = {
-    cauRong(g) { // dài 300 m theo trục đông–tây, đầu rồng ở phía đông
-      box(g, 300, 1.5, 18, 0x9ca3af, 0, 8, 0);
-      for (let i = 0; i < 24; i++) ball(g, 5, 0xf59e0b, -140 + i * 11, 20 + 8 * Math.sin(i * 0.6), 0);
-      box(g, 16, 10, 12, 0xf59e0b, 135, 24, 0);
-      cone(g, 2.5, 9, 0xdc2626, 138, 34, -4, 8); cone(g, 2.5, 9, 0xdc2626, 138, 34, 4, 8);
-    },
-    linhUng(g) { // tượng Quan Âm trắng trên đài sen + chính điện
-      cyl(g, 14, 16, 5, 0xf8e9c0, 0, 0, 0);
-      cyl(g, 4, 8, 55, 0xffffff, 0, 5, 0);
-      ball(g, 5, 0xffffff, 0, 64, 0);
-      box(g, 40, 12, 28, 0xe5d3a8, 45, 0, 0);
-      const r = cone(g, 32, 9, 0xb45309, 45, 12, 0, 4); r.rotation.y = Math.PI / 4;
-    },
-    chuaCau(g) { // cầu gỗ dài 18 m, mái ngói
-      box(g, 18, 0.8, 4, 0x8b5a2b, 0, 2, 0);
-      for (const x of [-7, 0, 7]) for (const z of [-1.5, 1.5]) { cyl(g, 0.4, 0.4, 2, 0x6b4423, x, 0, z, 8); cyl(g, 0.3, 0.3, 4, 0x8b5a2b, x, 2.8, z, 8); }
-      const a = box(g, 18, 0.4, 3.6, 0x6b8e23, 0, 6.6, -1.4); a.rotation.x = 0.5;
-      const b = box(g, 18, 0.4, 3.6, 0x6b8e23, 0, 6.6, 1.4); b.rotation.x = -0.5;
-      box(g, 18, 0.5, 0.6, 0x4d6b1a, 0, 7.9, 0);
-      box(g, 4, 3, 5, 0x8b5a2b, 0, 2.8, 0);
-    },
-    nguHanhSon(g) { // năm ngọn núi theo hàng
-      [[-120, 38, 35], [-60, 45, 40], [0, 108, 60], [60, 70, 50], [120, 55, 45]]
-        .forEach(([x, h, r], i) => cone(g, r, h, 0x8a9a7a, x, 0, i % 2 ? 20 : -20, 7));
-    },
-    cauVang(g) { // lối đi vàng cong nâng bởi hai bàn tay đá
-      for (let i = 0; i <= 30; i++) {
-        const a = -0.5 + i / 30, m = box(g, 6, 1, 5, 0xd4a437, 150 * Math.sin(a), 22, 150 * (1 - Math.cos(a)));
-        m.rotation.y = -a;
+    cauRong(g) { // dài ~300 m (đông–tây); thân rồng vàng uốn lượn, đầu rồng ở phía đông
+      box(g, 300, 2, 20, 0x9ca3af, 0, 8, 0);
+      box(g, 300, 1, 0.8, 0x6b7280, 0, 10, 10); box(g, 300, 1, 0.8, 0x6b7280, 0, 10, -10);
+      for (let i = -3; i <= 3; i++) box(g, 4, 8, 14, 0x6b7280, i * 45, 0, 0);
+      const y = t => 15 + 7 * Math.sin(t * Math.PI * 6);
+      for (let i = 0; i <= 90; i++) {
+        const t = i / 90, x = -145 + t * 265, r = 2.2 + 3.3 * Math.min(1, t * 2.5);
+        ball(g, r, 0xf5b800, x, y(t), 0);
+        if (i % 4 === 0) cone(g, 1.3, 3.5, 0xef4444, x, y(t) + r - 0.5, 0, 6);
       }
-      for (const hx of [-20, 20]) {
-        box(g, 14, 8, 8, 0x9e9e9e, hx, 0, 1.3);
-        for (let f = 0; f < 5; f++) box(g, 2.5, 14, 2.5, 0x9e9e9e, hx - 5.6 + f * 2.8, 8, 1.3);
+      const hy = y(1), hx = 125;
+      box(g, 16, 9, 10, 0xf5b800, hx + 6, hy - 4, 0);          // đầu
+      box(g, 12, 3, 8, 0xf5b800, hx + 18, hy - 1, 0);          // hàm trên
+      box(g, 11, 2, 7, 0xd99a00, hx + 17, hy - 5, 0);          // hàm dưới
+      for (const z of [-3, 3]) { ball(g, 1.4, 0xffffff, hx + 10, hy + 2, z * 1.55); ball(g, 0.7, 0x111111, hx + 11, hy + 2, z * 1.6);
+        const h = cone(g, 1.4, 10, 0xef4444, hx + 3, hy + 5, z * 1.5, 8); h.rotation.z = 0.7; }  // sừng ngả ra sau
+      for (let i = 0; i < 5; i++) { const m = cone(g, 1.5, 8, 0xef4444, hx - 2, hy - 2, (i - 2) * 2.2, 6); m.rotation.z = 1.2; } // bờm
+    },
+    linhUng(g) { // tượng Quan Âm trắng trên đài sen, quầng sáng, chính điện
+      box(g, 90, 2, 64, 0xd9c9a3, 0, 0, 0); box(g, 76, 2, 52, 0xe4d7b8, 0, 2, 0);
+      cyl(g, 14, 16, 5, 0xf5e6c8, 0, 4, 0);
+      for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, p = cone(g, 2.2, 8, 0xf9a8d4, Math.cos(a) * 15, 8, Math.sin(a) * 15, 6);
+        p.rotation.set(Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5); }
+      lathe(g, [[0, 0], [9, 0], [8.4, 6], [6.8, 20], [5.6, 36], [5.2, 44], [6.2, 49], [4, 52], [2.4, 54]], 0xffffff, 0, 9, 0);
+      ball(g, 3.8, 0xffffff, 0, 66, 0); ball(g, 1.6, 0xffffff, 0, 70, 0);
+      const halo = put(g, new THREE.Mesh(new THREE.TorusGeometry(7, 0.5, 8, 32), mat(0xfacc15)), 0, 66, -3);
+      const arm = cyl(g, 1.2, 1.6, 14, 0xffffff, 6, 38, 3, 12); arm.rotation.z = -0.25;
+      box(g, 40, 13, 26, 0xf0e2bb, 48, 2, 0);
+      for (let i = 0; i < 5; i++) cyl(g, 0.8, 0.8, 11, 0xb91c1c, 30.5, 2, -10 + i * 5, 10);
+      prism(g, 46, 34, 9, 0xb45309, 48, 15, 0); prism(g, 36, 24, 6, 0xa04a09, 48, 24, 0);
+      box(g, 46, 0.8, 1, 0x7c2d12, 48, 14.6, 17); box(g, 46, 0.8, 1, 0x7c2d12, 48, 14.6, -17);
+    },
+    chuaCau(g) { // cầu có mái ngói, cột gỗ, chòi giữa cầu, trụ đá
+      for (const x of [-7, 0, 7]) box(g, 3, 4.6, 6, 0x9ca3af, x, 0, 0);
+      box(g, 18, 0.6, 5, 0x8b5a2b, 0, 4.6, 0);
+      for (const z of [-2.3, 2.3]) box(g, 18, 0.9, 0.3, 0x7c2d12, 0, 5.2, z);
+      for (const x of [-8, -4, 0, 4, 8]) for (const z of [-2.1, 2.1]) cyl(g, 0.25, 0.25, 3.4, 0x7c2d12, x, 5.2, z, 8);
+      box(g, 18.6, 0.4, 5.6, 0x6b4423, 0, 8.6, 0);
+      prism(g, 19.6, 7.2, 3, 0x2f7d4a, 0, 9, 0); box(g, 19.8, 0.5, 0.7, 0x1f5c37, 0, 11.9, 0);
+      box(g, 4.4, 3.4, 5.4, 0x92400e, 0, 5.2, 0);
+      const r = cone(g, 4.6, 3.2, 0x2f7d4a, 0, 8.7, 0, 4); r.rotation.y = Math.PI / 4;
+      for (const s of [-1, 1]) { const e = box(g, 1.4, 0.4, 7.2, 0x2f7d4a, s * 10.4, 10.4, 0); e.rotation.z = s * 0.4; } // đầu mái cong lên
+    },
+    nguHanhSon(g) { // năm ngọn núi đá lởm chởm, chân phủ xanh, ngọn có tháp
+      cyl(g, 165, 170, 1.5, 0x7aa05a, 0, 0, 0, 40);
+      [[-110, 38, 34, 1], [-55, 52, 36, 2], [0, 108, 56, 3], [58, 72, 44, 4], [112, 50, 36, 5]].forEach(([x, h, r, sd], i) => {
+        const geo = new THREE.ConeGeometry(r, h, 10, 5), p = geo.attributes.position, col = [];
+        for (let k = 0; k < p.count; k++) {
+          const yy = p.getY(k) / h + 0.5, j = (hash(k * 3 + sd) - 0.5) * r * 0.35 * (1 - yy);
+          if (yy < 0.99) { p.setX(k, p.getX(k) + j); p.setZ(k, p.getZ(k) + (hash(k * 5 + sd) - 0.5) * r * 0.35 * (1 - yy)); p.setY(k, p.getY(k) + (hash(k * 7 + sd) - 0.5) * 4); }
+          const c = new THREE.Color(0x6b8e4e).lerp(new THREE.Color(0xd6d0c4), Math.min(1, yy * 1.5)); col.push(c.r, c.g, c.b);
+        }
+        geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.computeVertexNormals();
+        put(g, new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true })), x, h / 2 + 1, i % 2 ? 22 : -22);
+      });
+      box(g, 6, 5, 6, 0xf0e2bb, 0, 108, -22); cone(g, 5, 5, 0xb45309, 0, 113, -22, 4);
+    },
+    cauVang(g) { // cầu vàng vòng cung nâng bởi hai bàn tay đá, sườn đồi xanh
+      ball(g, 40, 0x6b8e4e, 0, -10, 34, 1.3, 0.5, 0.7);
+      const arc = [], N = 30;
+      for (let i = 0; i <= N; i++) { const a = -0.5 + i / N; arc.push([150 * Math.sin(a), 22, 150 * (1 - Math.cos(a))]); }
+      tube(g, arc, 2.4, 0xd4a437, 0, 0, 0, 60);
+      for (const s of [-2.6, 2.6]) tube(g, arc.map(([x, y, z]) => [x, y + 3.2, z + s]), 0.3, 0xe7c35b, 0, 0, 0, 60);
+      for (const hx of [-22, 22]) {
+        const hz = 150 * (1 - Math.cos(Math.asin(hx / 150)));
+        const arm = cyl(g, 5, 6.5, 16, 0x8d8d86, hx, -2, hz + 10, 14); arm.rotation.x = -0.45;
+        box(g, 15, 3.5, 13, 0x8d8d86, hx, 13, hz);
+        for (let f = 0; f < 4; f++) { const fg = cyl(g, 1.5, 1.3, 11, 0x8d8d86, hx - 5.2 + f * 3.5, 14.5, hz - 8, 10); fg.rotation.x = 1.15; fg.rotation.z = (f - 1.5) * 0.06; }
+        const th = cyl(g, 1.6, 1.4, 9, 0x8d8d86, hx + (hx > 0 ? -8.5 : 8.5), 14, hz - 2, 10); th.rotation.z = hx > 0 ? 0.9 : -0.9;
       }
     },
-    vincom(g) { // khối trung tâm thương mại, dải kính, biển đỏ
-      box(g, 80, 25, 60, 0xdddddd, 0, 0, 0);
-      box(g, 82, 10, 62, 0x6ec1ff, 0, 8, 0, 0.6);
-      box(g, 30, 4, 2, 0xdc2626, 0, 25, 30);
+    vincom(g) { // khối thương mại nhiều tầng, dải kính xanh, cổng đón đỏ, biển chữ
+      box(g, 84, 18, 62, 0xe5e7eb, 0, 0, 0);
+      for (const y of [2, 7, 12]) box(g, 84.6, 2.6, 62.6, 0x38bdf8, 0, y, 0, 0.75);
+      box(g, 86, 1.2, 64, 0xcbd5e1, 0, 18, 0);
+      box(g, 34, 36, 26, 0xd1d9e2, -18, 19, -6);
+      for (let i = 0; i < 9; i++) box(g, 34.6, 1.6, 26.6, 0x38bdf8, -18, 21 + i * 3.7, -6, 0.7);
+      box(g, 26, 1, 10, 0xdc2626, 12, 7, 36); for (const x of [2, 22]) cyl(g, 0.6, 0.6, 7, 0x6b7280, x, 0, 40, 10);
+      sign(g, 'VINCOM', 30, 6, '#dc2626', '#ffffff', 12, 12.5, 31.2);
     },
-    myKhe(g) { // dải cát, biển, dù và dừa
-      box(g, 240, 1, 60, 0xf2d9a0, 0, 0, 0);
-      box(g, 240, 0.5, 120, 0x38bdf8, 0, 0, -90);
-      [[-60, 0xdc2626], [0, 0xfacc15], [60, 0x2563eb]].forEach(([x, c]) => { cyl(g, 0.2, 0.2, 5, 0xffffff, x, 1, 10, 8); cone(g, 4, 2, c, x, 6, 10, 12); });
-      for (const x of [-90, -30, 30, 90]) { cyl(g, 0.5, 0.8, 14, 0x7a5a3a, x, 1, 25, 8); cone(g, 6, 4, 0x2f9e44, x, 14, 25, 6); cone(g, 4.5, 3.5, 0x2f9e44, x, 17, 25, 6); }
+    myKhe(g) { // dải cát, biển có sóng, dù, ghế nằm, dừa, thuyền thúng
+      box(g, 250, 1, 70, 0xf2d9a0, 0, 0, 0);
+      box(g, 250, 0.6, 130, 0x38bdf8, 0, 0, -100);
+      box(g, 250, 0.8, 4, 0xffffff, 0, 0.2, -33);
+      for (let i = 0; i < 14; i++) box(g, 14 + hash(i) * 10, 0.2, 1.2, 0xe0f2fe, -110 + i * 17, 0.7, -50 - hash(i + 9) * 60);
+      [[-80, 0xdc2626], [-40, 0xfacc15], [0, 0x2563eb], [40, 0xdc2626], [80, 0xfacc15]].forEach(([x, c]) => {
+        cyl(g, 0.25, 0.25, 7, 0xffffff, x, 1, 8, 8); cone(g, 6, 2.5, c, x, 7.5, 8, 14); cone(g, 6, 2.5, 0xffffff, x + 0.01, 7.45, 8, 14).scale.set(0.5, 1, 0.5);
+        box(g, 7, 0.8, 2.4, 0xfff7ed, x + 3, 1, 14);
+      });
+      [-100, -50, 55, 105].forEach((x, k) => palm(g, x, 26, k));
+      [[-30, -48], [-12, -60], [20, -52]].forEach(([x, z]) => { const b = put(g, new THREE.Mesh(new THREE.SphereGeometry(4, 18, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat(0x9a6a3a)), x, 4.2, z); b.rotation.x = Math.PI; });
     },
   };
 
@@ -162,7 +228,6 @@ if (THREE && typeof maplibregl !== 'undefined') {
     if (!V.running) return;
     const cv = $('v3d'), w = cv.clientWidth, h = cv.clientHeight;
     if (cv.width !== w || cv.height !== h) { V.renderer.setSize(w, h, false); V.camera.aspect = w / h; V.camera.updateProjectionMatrix(); }
-    if (!V.drag) V.pivot.rotation.y += 0.008;
     V.renderer.render(V.scene, V.camera); requestAnimationFrame(frame);
   }
   function startViewer(key) {
@@ -178,7 +243,7 @@ if (THREE && typeof maplibregl !== 'undefined') {
     model.position.set(-c.x, 0, -c.z);
     V.base = V.dist = Math.max(Math.max(s.x, s.z) * 1.15, s.y * 1.8) + s.z / 2;
     V.camera.position.set(0, s.y / 2 + V.dist * 0.45, V.dist); V.camera.lookAt(0, s.y / 2, 0);
-    V.scene.add(pivot); V.pivot = pivot; V.running = true; requestAnimationFrame(frame);
+    pivot.rotation.set(0.15, -0.6, 0); V.scene.add(pivot); V.pivot = pivot; V.running = true; requestAnimationFrame(frame);
   }
   { // kéo chuột để xoay, cuộn để thu phóng
     const el = $('ibody');

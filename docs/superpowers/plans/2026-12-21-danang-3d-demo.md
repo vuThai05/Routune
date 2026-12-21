@@ -4,7 +4,7 @@
 
 **Goal:** Một file `demo/danang/index.html` có header hai mục (Bản đồ, Gợi ý AI). Bản đồ phẳng; chọn địa điểm thì hiện lớp nổi có mô hình 3D xoay được (di tích, danh thắng, trung tâm thương mại) hoặc địa chỉ và hình minh họa (cafe).
 
-**Architecture:** Một file HTML, mã trong `<script type="module">`, thư viện từ CDN (MapLibre 5.24.2, three 0.170.0), không npm/build. Mô hình dựng bằng mã three.js, hiển thị trong một khung xem 3D riêng (canvas riêng, tự xoay, kéo chuột để xoay, cuộn để thu phóng), không gắn lên bản đồ. Lớp nổi thông tin dùng chung cho cả hai trang.
+**Architecture:** Một file HTML, mã trong `<script type="module">`, thư viện từ CDN (MapLibre 5.24.2, three 0.170.0), không npm/build. Mô hình dựng bằng mã three.js, hiển thị trong một khung xem 3D riêng (canvas riêng, không tự xoay, kéo chuột để xoay, cuộn để thu phóng), không gắn lên bản đồ. Lớp nổi thông tin dùng chung cho cả hai trang.
 
 **Tech Stack:** MapLibre GL JS, three.js, nền OpenFreeMap (`https://tiles.openfreemap.org/styles/liberty`).
 
@@ -49,7 +49,7 @@ Tọa độ Chùa Cầu, Mỹ Khê, Linh Ứng tra OpenStreetMap ngày 21/12/202
 
 - [ ] **Step 1:** Header có hai nút điều hướng (Bản đồ, Gợi ý AI). Trang Bản đồ: MapLibre phẳng (pitch 0, tắt xoay/nghiêng) đầy vùng dưới header, `fitBounds` ôm cả 8 điểm, chấm màu theo loại.
 - [ ] **Step 2:** Lớp nổi tìm kiếm (thu gọn được): ô nhập lọc theo tên, loại, địa chỉ (bỏ dấu); bấm kết quả hoặc chấm → `select(id)`.
-- [ ] **Step 3:** Lớp nổi thông tin (thu gọn/đóng được, dùng chung cho hai trang): tên, loại, giờ mở nếu có. Có mô hình → khung xem 3D (canvas riêng, tự xoay, kéo xoay, cuộn thu phóng, camera vừa khung theo hộp bao). Cafe → địa chỉ + SVG ly cà phê.
+- [ ] **Step 3:** Lớp nổi thông tin (thu gọn/đóng được, dùng chung cho hai trang): tên, loại, giờ mở nếu có. Có mô hình → khung xem 3D (canvas riêng, kéo xoay, cuộn thu phóng, camera vừa khung theo hộp bao). Cafe → địa chỉ + SVG ly cà phê.
 - [ ] **Step 4:** Chụp ảnh bằng Edge (script ở thư mục tạm, không đưa vào repo) cho 7 điểm 3D và cafe; kiểm Review Focus mục 1, 2, 5 qua `window.__demo`.
 - [ ] **Step 5: Commit** `demo/danang/index.html`.
 

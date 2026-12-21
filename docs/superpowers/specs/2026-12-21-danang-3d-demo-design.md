@@ -10,7 +10,7 @@ Một file HTML minh họa cho đề tài: người dùng tìm hoặc nhận g�
 
 - Header có hai mục: **Bản đồ** và **Gợi ý AI**.
 - **Bản đồ**: bản đồ phẳng (OpenFreeMap, MapLibre), không nghiêng, không 3D trên bản đồ. Ô tìm kiếm và lớp thông tin là hai lớp nổi phía trên bản đồ, thu gọn được.
-- **Lớp thông tin**: có khung xem 3D riêng (tự xoay, kéo chuột để xoay, cuộn để thu phóng) hoặc địa chỉ cùng hình ly cà phê vẽ bằng SVG. Dùng chung cho cả hai trang.
+- **Lớp thông tin**: có khung xem 3D riêng (chỉ xoay khi người dùng kéo chuột, cuộn để thu phóng) hoặc địa chỉ cùng hình ly cà phê vẽ bằng SVG. Dùng chung cho cả hai trang.
 - **Gợi ý AI**: giả lập. Ô nhập, câu mẫu bấm sẵn, thẻ gợi ý chọn theo từ khóa; ghi rõ "chưa gọi AI thật". Bấm thẻ mở lớp thông tin, có nút "Xem trên bản đồ".
 
 ## Phạm vi
