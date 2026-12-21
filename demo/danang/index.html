@@ -10,104 +10,105 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css">
 <style>
   :root {
-    --primary: #a03b00; --primary-container: #c94c00; --primary-fixed: #ffdbcd; --on-primary: #fff;
-    --tertiary: #4d44e3; --green: #047857; --blue: #3b82f6; --yellow: #f59e0b; --red: #b91c1c;
-    --bg: #fff8f6; --surface: #fff8f6; --surface-lowest: #fff; --surface-low: #fbf2ef; --surface-mid: #f5ece9; --surface-high: #efe6e3;
-    --fg-1: #1e1b19; --fg-2: #594138; --fg-muted: #6f564c;
-    --border: rgba(0,0,0,.06); --border-strong: rgba(0,0,0,.12); --outline: #e1bfb2;
+    --primary: #9a3412; --primary-dark: #7c2d12; --on-primary: #fff;
+    --bg: #fffaf3; --surface: #ffffff; --surface-low: #f6efe6; --surface-mid: #efe4d8; --surface-high: #e5d6c6;
+    --ink: #1c1917; --ink-2: #3f322a; --muted: #594940;
+    --line: #7a665a; --line-soft: rgba(28,25,23,.28);
+    --green: #047857; --amber: #b45309; --indigo: #4338ca; --red: #b91c1c;
     --font-headline: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif; --font-body: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'SF Mono', Menlo, ui-monospace, monospace;
     --space-xs: 4px; --space-sm: 8px; --space-md: 12px; --space-lg: 16px; --space-xl: 20px; --space-2xl: 24px; --space-3xl: 32px;
     --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-pill: 9999px;
-    --shadow-sm: 0 1px 2px rgba(30,27,25,.04); --shadow-md: 0 4px 12px rgba(30,27,25,.08); --shadow-lg: 0 8px 24px rgba(30,27,25,.12);
-    --gradient-primary: linear-gradient(135deg, #a03b00 0%, #c94c00 100%);
+    --shadow-sm: 0 1px 2px rgba(28,25,23,.12); --shadow-md: 0 4px 12px rgba(28,25,23,.18); --shadow-lg: 0 10px 28px rgba(28,25,23,.28);
     --hh: 56px;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg-1); font: 400 14.5px/1.5 var(--font-body); }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 400 14.5px/1.5 var(--font-body); }
   h1, h2, h3 { font-family: var(--font-headline); letter-spacing: -.01em; margin: 0; }
   button { font: inherit; color: inherit; cursor: pointer; }
-  :focus-visible { outline: 3px solid var(--tertiary); outline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; }
   .hidden { display: none !important; }
-  .muted { color: var(--fg-muted); font-size: 12.5px; }
+  .muted { color: var(--muted); font-size: 12.5px; }
 
-  .topbar { position: fixed; inset: 0 0 auto 0; height: var(--hh); background: var(--surface); border-bottom: 1px solid var(--border-strong); display: flex; align-items: center; gap: var(--space-lg); padding: 0 var(--space-lg); z-index: 30; }
-  .brand { display: flex; align-items: center; gap: var(--space-sm); font: 700 17px var(--font-headline); letter-spacing: -.01em; white-space: nowrap; }
-  .brand i { width: 26px; height: 26px; border-radius: var(--radius-sm); background: var(--gradient-primary); display: inline-block; }
+  .topbar { position: fixed; inset: 0 0 auto 0; height: var(--hh); background: var(--ink); color: #fff8f0; display: flex; align-items: center; gap: var(--space-lg); padding: 0 var(--space-lg); z-index: 30; }
+  .brand { display: flex; align-items: center; gap: var(--space-sm); font: 700 17px var(--font-headline); white-space: nowrap; }
+  .brand i { width: 26px; height: 26px; border-radius: var(--radius-sm); background: #f97316; display: inline-block; }
   .topbar nav { display: flex; gap: var(--space-xs); margin-left: auto; }
-  .topbar nav button { white-space: nowrap; border: 1px solid transparent; background: none; padding: 0 var(--space-lg); min-height: 40px; border-radius: var(--radius-pill); color: var(--fg-2); font-weight: 500; }
-  .topbar nav button:hover { background: var(--surface-mid); }
-  .topbar nav button[aria-current="page"] { background: var(--primary); color: var(--on-primary); }
+  .topbar nav button { white-space: nowrap; border: 2px solid transparent; background: none; padding: 0 var(--space-lg); min-height: 40px; border-radius: var(--radius-pill); color: #f1e6dc; font-weight: 500; }
+  .topbar nav button:hover { border-color: #f1e6dc; }
+  .topbar nav button[aria-current="page"] { background: #fff8f0; color: var(--ink); font-weight: 700; }
 
   .view { position: fixed; top: var(--hh); left: 0; right: 0; bottom: 0; }
   #aiview { overflow: auto; background: var(--surface-low); }
   .atlas-stage { position: absolute; inset: 0; }
-  .panel { position: absolute; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); z-index: 10; }
-  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); padding: var(--space-md) var(--space-lg) var(--space-sm); }
-  .panel-head h2 { font-size: 16px; }
-  .icon-btn { border: 0; background: none; width: 36px; height: 36px; border-radius: var(--radius-sm); font-size: 18px; line-height: 1; color: var(--fg-2); }
+  .panel { position: absolute; background: var(--surface); border: 2px solid var(--ink); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); z-index: 10; }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); padding: var(--space-md) var(--space-lg); border-bottom: 2px solid var(--surface-mid); margin-bottom: var(--space-sm); }
+  .panel-head h2 { font-size: 17px; }
+  .icon-btn { border: 0; background: none; width: 36px; height: 36px; border-radius: var(--radius-sm); font-size: 20px; line-height: 1; color: var(--ink); }
   .icon-btn:hover { background: var(--surface-mid); }
 
-  .waypoint-browser { top: var(--space-md); left: var(--space-md); width: 290px; max-height: calc(100% - 24px); display: flex; flex-direction: column; }
-  .waypoint-browser input { margin: 0 var(--space-lg) var(--space-sm); width: calc(100% - 32px); min-height: 40px; padding: 0 var(--space-md); border: 1px solid var(--outline); border-radius: var(--radius-pill); background: var(--surface-lowest); font: inherit; }
+  .waypoint-browser { top: var(--space-md); left: var(--space-md); width: 300px; max-height: calc(100% - 24px); display: flex; flex-direction: column; }
+  .waypoint-browser input { margin: 0 var(--space-lg) var(--space-sm); width: calc(100% - 32px); min-height: 42px; padding: 0 var(--space-md); border: 2px solid var(--line); border-radius: var(--radius-pill); background: #fff; font: inherit; color: var(--ink); }
   .chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); padding: 0 var(--space-lg) var(--space-sm); }
-  .city-chip { border: 1px solid var(--outline); background: var(--surface-lowest); border-radius: var(--radius-pill); padding: 0 var(--space-md); min-height: 34px; font-size: 13px; color: var(--fg-2); text-align: left; }
+  .city-chip { border: 2px solid var(--line); background: #fff; border-radius: var(--radius-pill); padding: 0 var(--space-md); min-height: 36px; font-size: 13px; font-weight: 500; color: var(--ink); text-align: left; }
   .city-chip:hover { background: var(--surface-mid); }
-  .city-chip[aria-pressed="true"] { background: var(--primary-fixed); border-color: var(--primary); color: var(--primary); font-weight: 600; }
+  .city-chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 700; }
   #results { overflow: auto; padding: 0 var(--space-sm) var(--space-md); }
-  .row-item { display: flex; align-items: center; gap: var(--space-sm); width: 100%; border: 0; background: none; padding: var(--space-sm); min-height: 40px; text-align: left; border-radius: var(--radius-sm); }
+  .row-item { display: flex; align-items: center; gap: var(--space-sm); width: 100%; border: 0; background: none; padding: var(--space-sm); min-height: 42px; text-align: left; border-radius: var(--radius-sm); font-weight: 500; }
   .row-item:hover { background: var(--surface-mid); }
-  .dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35); flex: none; display: inline-block; }
+  .dot { width: 13px; height: 13px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--ink); flex: none; display: inline-block; }
 
-  .mk { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 0; background: none; padding: 0; }
-  .mk .num { display: none; width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff; font: 700 12px var(--font-headline); align-items: center; justify-content: center; border: 2px solid #fff; box-shadow: var(--shadow-md); }
-  .mk.inplan .dot { display: none; } .mk.inplan .num { display: flex; } .mk.dim { opacity: .4; }
-  .mk.sel .dot { width: 18px; height: 18px; box-shadow: 0 0 0 3px var(--tertiary); }
-  @media (prefers-reduced-motion: no-preference) { .mk.sel .dot { animation: pulse 1.6s ease-out infinite; } @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(77,68,227,.55); } 100% { box-shadow: 0 0 0 14px rgba(77,68,227,0); } } }
+  .mk { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 0; background: none; padding: 0; }
+  .mk .num { display: none; width: 26px; height: 26px; border-radius: 50%; background: var(--primary); color: #fff; font: 700 13px var(--font-headline); align-items: center; justify-content: center; border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--ink), var(--shadow-md); }
+  .mk.inplan .dot { display: none; } .mk.inplan .num { display: flex; } .mk.dim { opacity: .35; }
+  .mk.sel .dot { width: 19px; height: 19px; box-shadow: 0 0 0 3px var(--indigo); }
+  @media (prefers-reduced-motion: no-preference) { .mk.sel .dot { animation: pulse 1.6s ease-out infinite; } @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(67,56,202,.6); } 100% { box-shadow: 0 0 0 14px rgba(67,56,202,0); } } }
 
-  .plan { top: var(--space-md); left: var(--space-md); width: 400px; max-height: calc(100% - 24px); display: flex; flex-direction: column; }
+  .plan { top: var(--space-md); left: var(--space-md); width: 410px; max-height: calc(100% - 24px); display: flex; flex-direction: column; }
   #pbody { overflow: auto; padding: 0 var(--space-lg) var(--space-lg); }
-  .plan h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--fg-muted); margin: var(--space-md) 0 var(--space-xs); }
-  .movement-note { background: var(--surface-mid); border-radius: var(--radius-md); padding: var(--space-md); margin: var(--space-md) 0; font-size: 13px; }
+  .plan h3 { font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--primary-dark); margin: var(--space-md) 0 var(--space-xs); font-weight: 700; }
+  .movement-note { background: var(--surface-mid); border: 2px solid var(--line-soft); border-radius: var(--radius-md); padding: var(--space-md); margin: var(--space-md) 0; font-size: 13px; }
   .movement-note b { font-family: var(--font-headline); }
-  .score { font: 700 22px var(--font-headline); color: var(--primary); }
+  .score { font: 700 24px var(--font-headline); color: var(--primary); }
   ol.tl { list-style: none; margin: 0; padding: 0; }
-  .stop { display: grid; grid-template-columns: 62px 1fr auto; gap: var(--space-sm); background: var(--surface-lowest); border: 1px solid var(--border-strong); border-left: 4px solid var(--green); border-radius: var(--radius-md); padding: var(--space-sm) var(--space-md); }
-  .stop.shift { border-left-color: var(--yellow); } .stop.swap { border-left-color: var(--tertiary); } .stop.conflict { border-left-color: var(--red); background: #fef2f2; }
-  .stop .time { font: 600 14px var(--font-mono); } .stop .time small { display: block; color: var(--fg-muted); font-weight: 400; }
-  .stop .why { font-size: 12.5px; color: var(--fg-2); }
-  .stop .bad { font-size: 12.5px; color: var(--red); font-weight: 600; }
-  .stat { display: inline-block; border-radius: var(--radius-pill); padding: 0 var(--space-sm); font-size: 11.5px; font-weight: 600; background: #d1fae5; color: #065f46; }
-  .shift .stat { background: #fef3c7; color: #92400e; } .swap .stat { background: #e0e7ff; color: #3730a3; } .conflict .stat { background: #fee2e2; color: #991b1b; }
+  .stop { display: grid; grid-template-columns: 62px 1fr auto; gap: var(--space-sm); background: #fff; border: 2px solid var(--ink); border-left: 8px solid var(--green); border-radius: var(--radius-md); padding: var(--space-sm) var(--space-md); }
+  .stop.shift { border-left-color: var(--amber); } .stop.swap { border-left-color: var(--indigo); } .stop.conflict { border-left-color: var(--red); background: #fee2e2; }
+  .stop .time { font: 700 14px var(--font-mono); } .stop .time small { display: block; color: var(--muted); font-weight: 400; }
+  .stop .why { font-size: 12.5px; color: var(--ink-2); }
+  .stop .bad { font-size: 12.5px; color: var(--red); font-weight: 700; }
+  .stat { display: inline-block; border-radius: var(--radius-pill); padding: 0 var(--space-sm); font-size: 11.5px; font-weight: 700; background: var(--green); color: #fff; }
+  .shift .stat { background: var(--amber); } .swap .stat { background: var(--indigo); } .conflict .stat { background: var(--red); }
   .acts { display: flex; flex-direction: column; gap: var(--space-xs); }
-  .mini { border: 1px solid var(--outline); background: var(--surface); border-radius: var(--radius-sm); padding: 0 var(--space-sm); min-height: 30px; font-size: 12px; }
-  .mini[aria-pressed="true"] { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .leg { margin: 2px 0 2px 31px; padding-left: var(--space-md); border-left: 2px dotted var(--outline); font-size: 12px; color: var(--fg-muted); min-height: 22px; display: flex; align-items: center; }
-  .leg.meal { border-left-color: var(--yellow); color: var(--fg-2); }
-  .dropped { margin-top: var(--space-sm); padding: var(--space-sm) var(--space-md); border: 1px dashed var(--red); border-radius: var(--radius-md); color: var(--red); font-size: 13px; }
-  .btn { min-height: 44px; padding: 0 var(--space-xl); border: 0; border-radius: var(--radius-pill); background: var(--gradient-primary); color: #fff; font-weight: 600; }
-  .btn.ghost { background: var(--surface-lowest); color: var(--primary); border: 1px solid var(--primary); }
+  .mini { border: 2px solid var(--line); background: #fff; border-radius: var(--radius-sm); padding: 0 var(--space-sm); min-height: 30px; font-size: 12px; font-weight: 600; }
+  .mini:hover { background: var(--surface-mid); }
+  .mini[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .leg { margin: 2px 0 2px 31px; padding-left: var(--space-md); border-left: 3px dotted var(--line); font-size: 12px; color: var(--muted); min-height: 22px; display: flex; align-items: center; }
+  .leg.meal { border-left-color: var(--amber); color: var(--ink-2); font-weight: 600; }
+  .dropped { margin-top: var(--space-sm); padding: var(--space-sm) var(--space-md); border: 2px dashed var(--red); border-radius: var(--radius-md); background: #fff; color: var(--red); font-size: 13px; font-weight: 600; }
+  .btn { min-height: 44px; padding: 0 var(--space-xl); border: 2px solid var(--primary); border-radius: var(--radius-pill); background: var(--primary); color: #fff; font-weight: 700; }
+  .btn:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+  .btn.ghost { background: #fff; color: var(--primary); } .btn.ghost:hover { background: var(--surface-mid); }
   .actions { display: flex; gap: var(--space-sm); margin-top: var(--space-lg); flex-wrap: wrap; }
 
-  .drawer { position: fixed; top: calc(var(--hh) + var(--space-md)); right: var(--space-md); width: 340px; max-height: calc(100% - var(--hh) - 24px); overflow: auto; z-index: 20; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
+  .drawer { position: fixed; top: calc(var(--hh) + var(--space-md)); right: var(--space-md); width: 340px; max-height: calc(100% - var(--hh) - 24px); overflow: auto; z-index: 20; background: var(--surface); border: 2px solid var(--ink); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
   #ibody { padding: 0 var(--space-lg) var(--space-lg); }
-  #ibody .tag, .tag { display: inline-block; color: #fff; border-radius: var(--radius-pill); padding: 0 var(--space-sm); font-size: 12px; font-weight: 600; }
-  #v3d { width: 100%; height: 250px; background: linear-gradient(var(--surface-low), var(--surface-high)); border-radius: var(--radius-md); cursor: grab; touch-action: none; display: block; margin-bottom: var(--space-sm); }
+  .tag { display: inline-block; color: #fff; border-radius: var(--radius-pill); padding: 0 var(--space-sm); font-size: 12px; font-weight: 700; }
+  #v3d { width: 100%; height: 250px; background: linear-gradient(#fff, var(--surface-high)); border: 2px solid var(--line-soft); border-radius: var(--radius-md); cursor: grab; touch-action: none; display: block; margin-bottom: var(--space-sm); }
   #v3d:active { cursor: grabbing; }
   #cafe svg { width: 100%; height: 150px; background: var(--surface-mid); border-radius: var(--radius-md); margin-bottom: var(--space-sm); }
-  .note { color: var(--fg-muted); font-size: 12.5px; margin-top: var(--space-sm); }
+  .note { color: var(--muted); font-size: 12.5px; margin-top: var(--space-sm); }
 
   #ai { max-width: 640px; margin: 0 0 0 var(--space-3xl); padding: var(--space-2xl) 0 64px; }
-  #ai h1 { font-size: 26px; } .badge { display: inline-block; background: #fef3c7; color: #92400e; border-radius: var(--radius-sm); padding: 0 var(--space-sm); font-size: 12.5px; font-weight: 600; margin-top: var(--space-xs); }
+  #ai h1 { font-size: 28px; }
   #ai .row { display: flex; gap: var(--space-sm); margin: var(--space-lg) 0 var(--space-sm); }
-  #ai input { flex: 1; min-height: 44px; padding: 0 var(--space-lg); border: 1px solid var(--outline); border-radius: var(--radius-pill); background: var(--surface-lowest); font: inherit; }
-  .chip { border: 1px solid var(--outline); background: var(--surface-lowest); border-radius: var(--radius-pill); padding: 0 var(--space-md); min-height: 36px; margin: 0 var(--space-xs) var(--space-xs) 0; font-size: 13px; }
-  .chip:hover { background: var(--surface-mid); }
-  .card { background: var(--surface-lowest); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: var(--space-md) var(--space-lg); margin-top: var(--space-md); }
-  .card b { font: 600 16px var(--font-headline); } .card .btn { margin-top: var(--space-sm); }
+  #ai input { flex: 1; min-height: 46px; padding: 0 var(--space-lg); border: 2px solid var(--line); border-radius: var(--radius-pill); background: #fff; font: inherit; color: var(--ink); }
+  .chip { border: 2px solid var(--line); background: #fff; border-radius: var(--radius-pill); padding: 0 var(--space-md); min-height: 36px; margin: 0 var(--space-xs) var(--space-xs) 0; font-size: 13px; font-weight: 500; }
+  .chip:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .card { background: #fff; border: 2px solid var(--ink); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: var(--space-md) var(--space-lg); margin-top: var(--space-md); }
+  .card b { font: 700 16px var(--font-headline); } .card .btn { margin-top: var(--space-sm); }
 
-  .foot { position: fixed; left: var(--space-md); bottom: var(--space-sm); font-size: 11.5px; color: var(--fg-2); background: rgba(255,248,246,.9); padding: 2px var(--space-sm); border-radius: var(--radius-sm); z-index: 12; max-width: calc(100% - 140px); }
-  #err { position: fixed; top: var(--hh); left: 0; right: 0; background: var(--red); color: #fff; padding: var(--space-sm) var(--space-lg); display: none; z-index: 40; }
+  .foot { position: fixed; left: var(--space-md); bottom: var(--space-sm); font-size: 11.5px; color: var(--ink); background: rgba(255,255,255,.94); border: 1px solid var(--line-soft); padding: 2px var(--space-sm); border-radius: var(--radius-sm); z-index: 12; max-width: calc(100% - 140px); }
+  #err { position: fixed; top: var(--hh); left: 0; right: 0; background: var(--red); color: #fff; padding: var(--space-sm) var(--space-lg); display: none; z-index: 40; font-weight: 600; }
 
   @media (max-width: 720px) {
     .topbar { gap: var(--space-sm); padding: 0 var(--space-sm); } .brand span { display: none; }
@@ -132,7 +133,7 @@
   <aside id="plan" class="panel plan hidden" aria-label="Lịch trình một ngày">
     <div class="panel-head"><h2>Lịch trình một ngày</h2><button class="icon-btn" id="ptoggle" title="Thu gọn" aria-label="Thu gọn">–</button></div>
     <div id="pbody">
-      <div class="muted">Dữ liệu mẫu giả lập: thời lượng, giờ mở cửa và thời gian di chuyển là ước tính, không lấy từ dịch vụ thời tiết hay bản đồ. Bấm một hoặc nhiều tình huống để xem lịch được sửa từng phần.</div>
+      <h3>Lịch trình</h3><div class="chips" id="plans" role="group" aria-label="Chọn lịch trình" style="padding:0"></div><div class="muted" id="pdesc"></div>
       <div id="scen"></div>
       <div class="movement-note" id="psum" aria-live="polite"></div>
       <ol class="tl" id="tl"></ol><div id="pdrop"></div>
@@ -141,7 +142,7 @@
   </aside>
 </main>
 <section id="aiview" class="view hidden"><div id="ai">
-  <h1>Gợi ý của AI</h1><span class="badge">Gợi ý mẫu (giả lập, chưa gọi AI thật)</span>
+  <h1>Gợi ý của AI</h1>
   <div class="row"><input id="aq" placeholder="Ví dụ: đi Đà Nẵng một ngày, thích biển và cầu nổi tiếng" autocomplete="off" aria-label="Yêu cầu gợi ý"><button class="btn" id="ago">Gợi ý</button></div>
   <div id="chips"></div><div id="cards"></div></div></section>
 <aside id="info" class="drawer place-drawer hidden" aria-label="Chi tiết địa điểm"><div class="panel-head"><h2 id="ititle"></h2><span><button class="icon-btn" id="itoggle" title="Thu gọn" aria-label="Thu gọn">–</button><button class="icon-btn" id="iclose" title="Đóng" aria-label="Đóng">×</button></span></div><div id="ibody"></div></aside>
@@ -158,10 +159,10 @@ if (typeof maplibregl === 'undefined') fail('Không tải được thư viện b
 if (THREE && typeof maplibregl !== 'undefined') {
   // ---------- Dữ liệu ----------
   const TYPES = {
-    heritage: { label: 'Di tích', color: '#a03b00' },
+    heritage: { label: 'Di tích', color: '#c2410c' },
     scenic: { label: 'Danh thắng', color: '#047857' },
-    mall: { label: 'Trung tâm thương mại', color: '#4d44e3' },
-    cafe: { label: 'Cafe', color: '#7c4a03' },
+    mall: { label: 'Trung tâm thương mại', color: '#4338ca' },
+    cafe: { label: 'Cafe', color: '#be185d' },
   };
   // model: khóa trong BUILD, null = chỉ hiện địa chỉ. tags: từ khóa (không dấu) cho gợi ý mẫu.
   const PLACES = [
@@ -343,36 +344,42 @@ if (THREE && typeof maplibregl !== 'undefined') {
   const META = { // dur: phút tham quan; out: ngoài trời; open: [mở, đóng] tính bằng phút (dữ liệu mẫu)
     'linh-ung': { dur: 60, out: true }, 'my-khe': { dur: 60, out: true },
     'ngu-hanh-son': { dur: 90, out: true, open: [420, 1020] }, 'chua-cau': { dur: 60, out: true, open: [480, 1020] },
-    'cau-rong': { dur: 30, out: true }, 'vincom': { dur: 60, out: false, open: [570, 1320] }, 'linda-coffee': { dur: 45, out: false, open: [420, 1320] },
+    'cau-rong': { dur: 30, out: true }, 'ba-na': { dur: 240, out: true, open: [480, 1320] }, 'vincom': { dur: 60, out: false, open: [570, 1320] }, 'linda-coffee': { dur: 45, out: false, open: [420, 1320] },
   };
-  const BASE_IDS = ['linh-ung', 'my-khe', 'ngu-hanh-son', 'chua-cau', 'cau-rong'];
   const INDOOR = ['vincom', 'linda-coffee'];
-  const SCEN = [
-    { id: 'rain', cause: 'Thời tiết', title: 'Mưa lớn 13:00–17:00', win: [780, 1020, 'Mưa lớn 13:00–17:00'] },
-    { id: 'heat', cause: 'Thời tiết', title: 'Nắng nóng 11:00–14:00', win: [660, 840, 'Nắng nóng 11:00–14:00'] },
-    { id: 'close', cause: 'Sự cố bên ngoài', title: 'Ngũ Hành Sơn tạm đóng cửa', closed: 'ngu-hanh-son' },
-    { id: 'jam', cause: 'Sự cố bên ngoài', title: 'Kẹt xe, đi Hội An chậm thêm 45 phút', delay: ['chua-cau', 45] },
-    { id: 'late', cause: 'Thay đổi tự phát', title: 'Dậy muộn 1 giờ', start: 540 },
-    { id: 'stay', cause: 'Thay đổi tự phát', title: 'Ở lại Mỹ Khê thêm 60 phút', stay: ['my-khe', 60] },
-    { id: 'early', cause: 'Thay đổi tự phát', title: 'Muốn về sớm lúc 15:00', end: 900 },
+  const PLANS = [ // t: điểm áp dụng cho tình huống đóng cửa (close), kẹt xe (jam), ở lại lâu (stay)
+    { id: 'a', name: 'Biển và thắng cảnh', desc: 'Linh Ứng, Mỹ Khê, Ngũ Hành Sơn, Chùa Cầu, Cầu Rồng', start: 480, ids: ['linh-ung', 'my-khe', 'ngu-hanh-son', 'chua-cau', 'cau-rong'], t: { close: 'ngu-hanh-son', jam: 'chua-cau', stay: 'my-khe' } },
+    { id: 'b', name: 'Bà Nà Hills cả ngày', desc: 'Bà Nà Hills buổi sáng, chiều Vincom Plaza, tối Cầu Rồng', start: 450, ids: ['ba-na', 'vincom', 'cau-rong'], t: { close: 'ba-na', jam: 'vincom', stay: 'ba-na' } },
+    { id: 'c', name: 'Mua sắm và cà phê', desc: 'Vincom Plaza, LindaCoffee, Cầu Rồng, Mỹ Khê, Linh Ứng', start: 570, ids: ['vincom', 'linda-coffee', 'cau-rong', 'my-khe', 'linh-ung'], t: { close: 'vincom', jam: 'cau-rong', stay: 'vincom' } },
+    { id: 'd', name: 'Di sản và biển', desc: 'Ngũ Hành Sơn, Chùa Cầu, Mỹ Khê, Vincom Plaza, Cầu Rồng', start: 450, ids: ['ngu-hanh-son', 'chua-cau', 'my-khe', 'vincom', 'cau-rong'], t: { close: 'chua-cau', jam: 'my-khe', stay: 'ngu-hanh-son' } },
+  ];
+  const SCEN_DEF = [
+    { id: 'rain', cause: 'Thời tiết', title: () => 'Mưa lớn 13:00–17:00', win: [780, 1020, 'Mưa lớn 13:00–17:00'] },
+    { id: 'heat', cause: 'Thời tiết', title: () => 'Nắng nóng 11:00–14:00', win: [660, 840, 'Nắng nóng 11:00–14:00'] },
+    { id: 'close', cause: 'Sự cố bên ngoài', title: (t, n) => `${n(t.close)} tạm đóng cửa`, closed: t => t.close },
+    { id: 'jam', cause: 'Sự cố bên ngoài', title: (t, n) => `Kẹt xe, đi ${n(t.jam)} chậm thêm 45 phút`, delay: t => [t.jam, 45] },
+    { id: 'late', cause: 'Thay đổi tự phát', title: () => 'Dậy muộn 1 giờ', startAdd: 60 },
+    { id: 'stay', cause: 'Thay đổi tự phát', title: (t, n) => `Ở lại ${n(t.stay)} thêm 60 phút`, stay: t => [t.stay, 60] },
+    { id: 'early', cause: 'Thay đổi tự phát', title: () => 'Muốn về sớm lúc 15:00', end: 900 },
   ];
   const hm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
   function makeEngine(P) { // P(id) -> { lat, lon, name }
     const hav = (a, b) => { const R = 6371, d = x => x * Math.PI / 180, dl = d(b.lat - a.lat), dn = d(b.lon - a.lon);
       const h = Math.sin(dl / 2) ** 2 + Math.cos(d(a.lat)) * Math.cos(d(b.lat)) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
     const travel = (a, b) => Math.max(5, Math.round(hav(P(a), P(b)) * 1.4 / 30 * 60 / 5) * 5); // đường chim bay x 1,4, 30 km/h
-    const ctxFrom = active => {
-      const c = { start: 480, end: 1080, wins: [], closed: new Set(), delay: {}, stay: {} };
-      for (const sc of SCEN.filter(s => active.has(s.id))) {
-        if (sc.win) c.wins.push({ a: sc.win[0], b: sc.win[1], why: sc.win[2] });
-        if (sc.closed) c.closed.add(sc.closed);
-        if (sc.delay) c.delay[sc.delay[0]] = (c.delay[sc.delay[0]] || 0) + sc.delay[1];
-        if (sc.start) c.start = Math.max(c.start, sc.start);
-        if (sc.stay) c.stay[sc.stay[0]] = (c.stay[sc.stay[0]] || 0) + sc.stay[1];
-        if (sc.end) c.end = Math.min(c.end, sc.end);
+    const ctxFrom = (active, cfg) => {
+      const c = { start: cfg.start, end: 1080, wins: [], closed: new Set(), delay: {}, stay: {} };
+      for (const d of SCEN_DEF.filter(x => active.has(x.id))) {
+        if (d.win) c.wins.push({ a: d.win[0], b: d.win[1], why: d.win[2] });
+        if (d.closed) c.closed.add(d.closed(cfg.t));
+        if (d.delay) { const [k, v] = d.delay(cfg.t); c.delay[k] = (c.delay[k] || 0) + v; }
+        if (d.startAdd) c.start += d.startAdd;
+        if (d.stay) { const [k, v] = d.stay(cfg.t); c.stay[k] = (c.stay[k] || 0) + v; }
+        if (d.end) c.end = Math.min(c.end, d.end);
       }
       return c;
     };
+    const scenarios = cfg => SCEN_DEF.map(d => ({ id: d.id, cause: d.cause, title: d.title(cfg.t, id => P(id).name) }));
     function build(stops, ctx) {
       let t = ctx.start, prev = null, lunch = false; const items = [];
       for (const s of stops) {
@@ -415,9 +422,9 @@ if (THREE && typeof maplibregl !== 'undefined') {
       }
       return { stops, items, log };
     }
-    function plan(active, locks, baseIds = BASE_IDS) {
-      const base = baseIds.map(id => ({ id })), bItems = build(base, ctxFrom(new Set()));
-      const r = repair(base, ctxFrom(active), locks), conflicts = r.items.filter(i => i.kind === 'stop' && i.bad.length);
+    function plan(active, locks, baseIds, cfg) {
+      const base = baseIds.map(id => ({ id })), bItems = build(base, ctxFrom(new Set(), cfg));
+      const r = repair(base, ctxFrom(active, cfg), locks), conflicts = r.items.filter(i => i.kind === 'stop' && i.bad.length);
       let cost = 0; const stat = {};
       for (const it of r.items) if (it.kind === 'stop') {
         const sw = r.log.find(l => l.type === 'swap' && l.to === it.id), b = stopOf(bItems, it.id);
@@ -428,7 +435,7 @@ if (THREE && typeof maplibregl !== 'undefined') {
       const dropped = r.log.filter(l => l.type === 'drop').map(l => ({ id: l.id, why: l.why })); cost += dropped.length * COST.drop;
       return { items: r.items, stat, dropped, conflicts, cost, base: bItems, stops: r.items.filter(i => i.kind === 'stop').map(i => i.id) };
     }
-    return { plan, build, ctxFrom, travel };
+    return { plan, build, ctxFrom, travel, scenarios };
   }
 
   // ---------- Bản đồ phẳng + điểm ----------
@@ -476,7 +483,7 @@ if (THREE && typeof maplibregl !== 'undefined') {
       `<span class="tag" style="background:${t.color}">${t.label}</span> ${esc(p.desc)}` +
       (p.hours ? `<div>Giờ mở cửa (tham khảo): ${esc(p.hours)}</div>` : '') +
       (p.address ? `<div>Địa chỉ: ${esc(p.address)}</div><div class="note">Theo OpenStreetMap, chưa xác minh tại chỗ. Hình chỉ là minh họa.</div>` : '') +
-      `<div class="note">${p.model ? 'Mô hình 3D tự dựng, không đúng tỷ lệ chi tiết. Kéo chuột để xoay, cuộn để thu phóng.' : 'Không có mô hình 3D cho loại điểm này.'}</div>` +
+      (p.model ? '' : '<div class="note">Không có mô hình 3D cho loại điểm này.</div>') +
       (tab === 'ai' ? '<div class="actions"><button class="btn" id="gomap">Xem trên bản đồ</button></div>' : '');
     $('info').classList.remove('hidden'); $('itoggle').textContent = '–'; $('ibody').classList.remove('hidden');
     if (p.model) startViewer(p.model);
@@ -494,15 +501,17 @@ if (THREE && typeof maplibregl !== 'undefined') {
 
   // ---------- Lịch trình + tình huống (giả lập) ----------
   const eng = makeEngine(place);
-  const PS = { active: new Set(), locks: new Set(), base: BASE_IDS.slice() };
+  const PS = { plan: 'a', active: new Set(), locks: new Set(), bases: Object.fromEntries(PLANS.map(p => [p.id, p.ids.slice()])) };
+  const cfgOf = () => PLANS.find(p => p.id === PS.plan);
   let result = null;
   const STAT = { keep: 'Giữ nguyên', shift: 'Dời giờ', swap: 'Thay bằng' };
   function buildScenarioChips() {
-    const groups = [...new Set(SCEN.map(s => s.cause))];
+    $('scen').innerHTML = '';
+    const SC = eng.scenarios(cfgOf()), groups = [...new Set(SC.map(s => s.cause))];
     for (const g of groups) {
       const h = document.createElement('h3'); h.textContent = g; $('scen').append(h);
       const wrap = document.createElement('div'); wrap.className = 'chips'; wrap.style.padding = '0';
-      for (const s of SCEN.filter(x => x.cause === g)) {
+      for (const s of SC.filter(x => x.cause === g)) {
         const c = document.createElement('button'); c.className = 'city-chip'; c.textContent = s.title; c.dataset.sc = s.id; c.setAttribute('aria-pressed', 'false');
         c.onclick = () => toggleScenario(s.id); wrap.append(c);
       }
@@ -511,7 +520,8 @@ if (THREE && typeof maplibregl !== 'undefined') {
   }
   function toggleScenario(id) { PS.active.has(id) ? PS.active.delete(id) : PS.active.add(id); renderPlan(); }
   function renderPlan() {
-    result = eng.plan(PS.active, PS.locks, PS.base);
+    result = eng.plan(PS.active, PS.locks, PS.bases[PS.plan], cfgOf());
+    document.querySelectorAll('[data-plan]').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.plan === PS.plan))); $('pdesc').textContent = cfgOf().desc;
     document.querySelectorAll('[data-sc]').forEach(c => c.setAttribute('aria-pressed', String(PS.active.has(c.dataset.sc))));
     const confl = new Set(result.conflicts.map(c => c.id)), tl = $('tl'); tl.innerHTML = '';
     for (const it of result.items) {
@@ -530,7 +540,7 @@ if (THREE && typeof maplibregl !== 'undefined') {
     $('pdrop').innerHTML = result.dropped.map(d => `<div class="dropped">Đã bỏ: <b>${esc(place(d.id).name)}</b> (${esc(d.why)})</div>`).join('');
     const nSwap = Object.values(result.stat).filter(s => s.s === 'swap').length, nShift = Object.values(result.stat).filter(s => s.s === 'shift').length, last = result.items[result.items.length - 1];
     $('psum').innerHTML = PS.active.size
-      ? `<div><b>Tình huống:</b> ${[...PS.active].map(id => esc(SCEN.find(s => s.id === id).title)).join(' · ')}</div><div>Mức thay đổi: <span class="score">${result.cost}</span> (thay ${nSwap} · dời giờ ${nShift} · bỏ ${result.dropped.length}). Kết thúc lúc ${hm(last.end)}.</div>${result.conflicts.length ? `<div class="bad" style="color:var(--red)">${result.conflicts.length} mục bị khóa đang vi phạm ràng buộc.</div>` : ''}`
+      ? `<div><b>Tình huống:</b> ${eng.scenarios(cfgOf()).filter(s => PS.active.has(s.id)).map(s => esc(s.title)).join(' · ')}</div><div>Mức thay đổi: <span class="score">${result.cost}</span> (thay ${nSwap} · dời giờ ${nShift} · bỏ ${result.dropped.length}). Kết thúc lúc ${hm(last.end)}.</div>${result.conflicts.length ? `<div class="bad" style="color:var(--red)">${result.conflicts.length} mục bị khóa đang vi phạm ràng buộc.</div>` : ''}`
       : `<div><b>Lịch gốc:</b> ${result.stops.length} điểm, kết thúc lúc ${hm(last.end)}. Mức thay đổi: <span class="score">0</span>.</div><div class="muted">Khóa một mục để giữ nó nguyên khi lịch được sửa.</div>`;
     renderRoute();
   }
@@ -546,9 +556,11 @@ if (THREE && typeof maplibregl !== 'undefined') {
     map.addLayer({ id: 'route-line', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#a03b00', 'line-width': 4, 'line-dasharray': [2, 1.5], 'line-opacity': 0.85 } });
     renderRoute();
   });
-  $('preset').onclick = () => { PS.active.clear(); PS.locks.clear(); renderPlan(); };
-  $('pcommit').onclick = () => { PS.base = result.stops.slice(); PS.active.clear(); renderPlan(); };
+  $('preset').onclick = () => { PS.active.clear(); PS.locks.clear(); PS.bases[PS.plan] = cfgOf().ids.slice(); renderPlan(); };
+  $('pcommit').onclick = () => { PS.bases[PS.plan] = result.stops.slice(); PS.active.clear(); renderPlan(); };
   $('ptoggle').onclick = () => { const h = $('pbody').classList.toggle('hidden'); $('ptoggle').textContent = h ? '+' : '–'; };
+  function setPlan(id) { PS.plan = id; PS.active.clear(); PS.locks.clear(); buildScenarioChips(); renderPlan(); if (tab === 'plan') fitAll(result.stops); }
+  for (const p of PLANS) { const c = document.createElement('button'); c.className = 'city-chip'; c.textContent = p.name; c.dataset.plan = p.id; c.setAttribute('aria-pressed', 'false'); c.onclick = () => setPlan(p.id); $('plans').append(c); }
   buildScenarioChips(); renderPlan();
 
   // ---------- Gợi ý AI (giả lập: khớp từ khóa, không gọi mô hình thật) ----------
@@ -582,7 +594,7 @@ if (THREE && typeof maplibregl !== 'undefined') {
     if (t !== 'ai') { map.resize(); renderRoute(); if (t === 'plan' && result) fitAll(result.stops); }
   }
   document.querySelectorAll('.topbar nav button').forEach(b => b.onclick = () => { showTab(b.dataset.tab); if (current) select(current, { fly: false }); });
-  window.__demo = { map, select, showTab, runSuggest, suggest, toggleScenario, lock: id => { PS.locks.has(id) ? PS.locks.delete(id) : PS.locks.add(id); renderPlan(); }, reset: () => $('preset').click(), commit: () => $('pcommit').click(), plan: () => result, places: PLACES, current: () => current, models: () => V.scene.children.filter(c => c.isGroup).length, running: () => V.running };
+  window.__demo = { map, select, showTab, setPlan, runSuggest, suggest, toggleScenario, lock: id => { PS.locks.has(id) ? PS.locks.delete(id) : PS.locks.add(id); renderPlan(); }, reset: () => $('preset').click(), commit: () => $('pcommit').click(), plan: () => result, places: PLACES, current: () => current, models: () => V.scene.children.filter(c => c.isGroup).length, running: () => V.running };
 }
 </script>
 </body>
