@@ -11,7 +11,7 @@ Một trang HTML để trình bày địa bàn [Đà Nẵng – Hội An](../../
 - Bản đồ nghiêng 3D, nền OpenFreeMap, hiển thị 50 điểm trong [danh sách dự kiến](../../danang/tong-quan-tai-lieu.md).
 - Bấm di tích, danh thắng hoặc trung tâm thương mại: bản đồ bay tới, mô hình 3D hiện lên, xoay được, kèm tên, giờ mở cửa, nguồn.
 - Bấm quán cà phê hoặc điểm khác: chỉ hiện tên và địa chỉ, không có 3D.
-- Bộ lọc theo loại. Một file HTML, cần Internet để tải nền bản đồ.
+- Bộ lọc theo loại. Một trang web chạy bằng Vite (mô-đun ES không mở trực tiếp bằng `file://` được); cần Internet để tải nền bản đồ.
 
 ## Không làm
 
@@ -30,7 +30,7 @@ Một trang HTML để trình bày địa bàn [Đà Nẵng – Hội An](../../
 
 ## Quyết định
 
-- MapLibre GL JS + custom layer three.js theo [ví dụ chính thức](https://maplibre.org/maplibre-gl-js/docs/examples/add-a-3d-model-using-threejs/). Ghim phiên bản; không dùng bản ghi trong ví dụ.
+- MapLibre GL JS 6.23.0 + three.js 0.187.0 + plugin `maplibre-gl-three` 3.1.0 (MIT), theo [ví dụ chính thức hiện hành](https://maplibre.org/maplibre-gl-js/docs/examples/add-3d-tiles-3d-objects-and-models-using-threejs/). Liên kết ví dụ custom layer thuần ghi trước đây đã bị 404 và được thay. Ghim đúng ba phiên bản này.
 - Dữ liệu điểm nằm trong một file JSON cạnh trang, lấy từ danh sách dự kiến (tên, tọa độ, loại, giờ, nguồn). Giờ chưa xác minh hiển thị là "Cần xác minh".
 - 8 mô hình đầu tiên: Cầu Rồng, Nhà thờ Con Gà, chùa Linh Ứng Sơn Trà, Ngũ Hành Sơn, Chùa Cầu, tháp Mỹ Sơn, Cầu Vàng Bà Nà, một trung tâm thương mại. Núi là khối cách điệu.
 - Loại hiển thị: `di tích`, `danh thắng`, `trung tâm thương mại` có 3D; `cafe` và `khác` chỉ có địa chỉ.
@@ -38,9 +38,9 @@ Một trang HTML để trình bày địa bàn [Đà Nẵng – Hội An](../../
 
 ## Việc để người dựng quyết
 
-- Trung tâm thương mại nào được dùng và tọa độ của nó.
-- Danh sách cafe: chưa có trong PRD; chỉ lấy một vài điểm từ OpenStreetMap để minh họa, ghi rõ không thuộc lịch trình.
-- Cách chia file để mô hình dễ thêm sau.
+- Trung tâm thương mại: Vincom Plaza Đà Nẵng có mô hình; Lotte Mart và AEON Mall chỉ là điểm trên bản đồ (tọa độ từ OpenStreetMap).
+- Cafe: 5 quán từ OpenStreetMap có địa chỉ, chỉ để minh họa, không thuộc lịch trình.
+- Mỗi mô hình là một file riêng trong `src/models`, đăng ký ở một chỗ.
 
 ## Rủi ro
 
