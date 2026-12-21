@@ -2,53 +2,238 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<title>Demo bản đồ 3D Đà Nẵng – Hội An</title>
+<title>Demo bản đồ Đà Nẵng – Hội An</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css">
 <style>
-  html, body, #map { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
-  #err { position: fixed; top: 0; left: 0; right: 0; background: #b91c1c; color: #fff; padding: 8px 12px; display: none; z-index: 9; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; font-size: 14px; }
+  header { position: fixed; top: 0; left: 0; right: 0; height: 48px; background: #0f3d5e; color: #fff; display: flex; align-items: center; gap: 4px; padding: 0 14px; z-index: 20; }
+  header b { margin-right: 16px; font-size: 15px; }
+  header button { background: none; border: 0; color: #cfe3f2; padding: 14px 12px; cursor: pointer; font-size: 14px; border-bottom: 3px solid transparent; }
+  header button.on { color: #fff; border-bottom-color: #38bdf8; }
+  .view { position: fixed; top: 48px; left: 0; right: 0; bottom: 0; }
+  .hidden { display: none !important; }
+  #err { position: fixed; top: 48px; left: 0; right: 0; background: #b91c1c; color: #fff; padding: 8px 12px; display: none; z-index: 30; }
+  .box { position: absolute; background: #fff; border-radius: 8px; box-shadow: 0 2px 10px #0003; z-index: 10; }
+  .box .bar, .ibar { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; font-weight: 600; }
+  .box .bar button, .ibar button { border: 0; background: none; cursor: pointer; font-size: 16px; padding: 0 4px; }
+  #search { top: 10px; left: 10px; width: 260px; }
+  #search input { width: calc(100% - 20px); margin: 0 10px 6px; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 6px; }
+  #results { max-height: 300px; overflow: auto; padding: 0 6px 8px; }
+  .item { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: none; padding: 6px 4px; text-align: left; cursor: pointer; font-size: 13px; border-radius: 4px; }
+  .item:hover { background: #eef2ff; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #0006; flex: none; }
+  .mk { width: 20px; height: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .mk.sel .dot { width: 18px; height: 18px; box-shadow: 0 0 0 3px #38bdf8; }
+  #info { position: fixed; top: 58px; right: 10px; width: 330px; z-index: 15; background: #fff; border-radius: 8px; box-shadow: 0 2px 10px #0004; }
+  #ibody { padding: 0 12px 12px; line-height: 1.5; }
+  #ibody .tag { display: inline-block; color: #fff; border-radius: 10px; padding: 0 8px; font-size: 12px; }
+  #v3d { width: 100%; height: 230px; background: linear-gradient(#bfe3ff, #eef6ff); border-radius: 6px; cursor: grab; touch-action: none; display: block; margin-bottom: 6px; }
+  #cafe svg { width: 100%; height: 150px; background: #fdf4e7; border-radius: 6px; margin-bottom: 6px; }
+  .note { color: #6b7280; font-size: 12px; margin-top: 6px; }
+  .btn { margin-top: 8px; background: #0f3d5e; color: #fff; border: 0; border-radius: 6px; padding: 7px 12px; cursor: pointer; }
+  #foot { position: fixed; left: 10px; bottom: 6px; font-size: 11px; color: #374151; background: #fffc; padding: 2px 6px; border-radius: 4px; z-index: 12; }
 </style>
 </head>
 <body>
+<header><b>Đà Nẵng – Hội An</b><button data-tab="map" class="on">Bản đồ</button><button data-tab="ai">Gợi ý AI</button></header>
 <div id="err"></div>
-<div id="map"></div>
+<div id="mapview" class="view">
+  <div id="map" style="position:absolute;inset:0"></div>
+  <div id="search" class="box"><div class="bar"><span>Tìm địa điểm</span><button id="stoggle" title="Thu gọn">–</button></div>
+    <div id="sbody"><input id="q" placeholder="Tên, loại hoặc địa chỉ…" autocomplete="off"><div id="results"></div></div></div>
+</div>
+<div id="info" class="hidden"><div class="ibar"><span id="ititle"></span><span><button id="itoggle" title="Thu gọn">–</button><button id="iclose" title="Đóng">×</button></span></div><div id="ibody"></div></div>
+<div id="foot">© OpenStreetMap contributors, OpenFreeMap · Mô hình 3D tự dựng, chỉ mang tính minh họa</div>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
 <script type="module">
-const fail = m => { const e = document.getElementById('err'); e.textContent = m; e.style.display = 'block'; };
+const $ = id => document.getElementById(id);
+const fail = m => { $('err').textContent = m; $('err').style.display = 'block'; };
 let THREE;
 try { THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js'); }
 catch { fail('Không tải được thư viện three.js. Kiểm tra kết nối Internet rồi tải lại trang.'); }
 if (typeof maplibregl === 'undefined') fail('Không tải được thư viện bản đồ. Kiểm tra kết nối Internet rồi tải lại trang.');
 
 if (THREE && typeof maplibregl !== 'undefined') {
-  const map = new maplibregl.Map({
-    container: 'map', style: 'https://tiles.openfreemap.org/styles/liberty',
-    center: [108.2278, 16.0611], zoom: 17, pitch: 60, bearing: -20, canvasContextAttributes: { antialias: true }
-  });
-  window.__demo = { map };
-  map.on('error', e => { console.log('maperr', e.error && e.error.message); if (!map.loaded()) fail('Không tải được nền bản đồ. Kiểm tra kết nối Internet.'); });
+  // ---------- Dữ liệu ----------
+  const TYPES = {
+    heritage: { label: 'Di tích', color: '#b45309' },
+    scenic: { label: 'Danh thắng', color: '#15803d' },
+    mall: { label: 'Trung tâm thương mại', color: '#2563eb' },
+    cafe: { label: 'Cafe', color: '#92400e' },
+  };
+  // model: khóa trong BUILD, null = chỉ hiện địa chỉ. tags: từ khóa (không dấu) cho gợi ý mẫu.
+  const PLACES = [
+    { id: 'cau-rong', name: 'Cầu Rồng', lat: 16.0611, lon: 108.2278, type: 'scenic', model: 'cauRong', desc: 'Cầu bắc qua sông Hàn, thân cầu hình rồng.', tags: ['cau', 'rong', 'song', 'dem', 'ngam', 'bieu tuong', 'noi tieng'] },
+    { id: 'linh-ung', name: 'Chùa Linh Ứng (Sơn Trà)', lat: 16.1003, lon: 108.2779, type: 'scenic', model: 'linhUng', desc: 'Chùa trên bán đảo Sơn Trà, nổi bật với tượng Quan Âm cao.', tags: ['chua', 'tuong', 'phat', 'son tra', 'nui', 'bien', 'canh', 'tam linh'] },
+    { id: 'chua-cau', name: 'Chùa Cầu (Hội An)', lat: 15.8772, lon: 108.3260, type: 'heritage', model: 'chuaCau', hours: '08:00–17:00 (phố cổ)', desc: 'Cây cầu mái ngói trong phố cổ Hội An.', tags: ['hoi an', 'di tich', 'pho co', 'chua', 'cau', 'van hoa', 'lich su', 'co'] },
+    { id: 'ngu-hanh-son', name: 'Thủy Sơn (Ngũ Hành Sơn)', lat: 16.0043, lon: 108.2635, type: 'scenic', model: 'nguHanhSon', hours: '07:00–17:00', desc: 'Cụm núi đá vôi có hang động và chùa.', tags: ['nui', 'hang', 'chua', 'canh', 'da', 'leo', 'ngu hanh son'] },
+    { id: 'ba-na', name: 'Bà Nà Hills (Cầu Vàng)', lat: 15.9949, lon: 107.9962, type: 'scenic', model: 'cauVang', hours: '08:00–22:00', desc: 'Khu du lịch trên núi, có cầu đi bộ nâng bởi hai bàn tay đá.', tags: ['nui', 'cau vang', 'cau', 'cap treo', 'mat', 'ba na', 'noi tieng', 'canh'] },
+    { id: 'vincom', name: 'Vincom Plaza Đà Nẵng', lat: 16.0714, lon: 108.2303, type: 'mall', model: 'vincom', desc: 'Trung tâm thương mại ở trung tâm thành phố.', tags: ['trung tam thuong mai', 'mua sam', 'mua', 'may lanh', 'an', 'tttm', 'shopping'] },
+    { id: 'my-khe', name: 'Bãi biển Mỹ Khê', lat: 16.0756, lon: 108.2469, type: 'scenic', model: 'myKhe', desc: 'Bãi biển dài ở phía đông thành phố.', tags: ['bien', 'bai bien', 'tam', 'cat', 'sang', 'nghi duong', 'ngam'] },
+    { id: 'linda-coffee', name: 'LindaCoffee', lat: 16.06028, lon: 108.20936, type: 'cafe', model: null, address: '203 Đường Phan Thanh, Đà Nẵng', desc: 'Quán cà phê ở khu Thạc Gián.', tags: ['cafe', 'ca phe', 'cphe', 'uong', 'nghi'] },
+  ];
+  const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  const origin = [108.2278, 16.0611];
-  const scene = new THREE.Scene(), camera = new THREE.Camera();
-  scene.add(new THREE.AmbientLight(0xffffff, 1.2));
-  const box = (w, h, d, c, x, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: c })); m.position.set(x, h / 2, z); return m; };
-  const root = new THREE.Group(); root.rotation.x = Math.PI / 2; scene.add(root); // y-up -> mặt đất
-  root.add(box(20, 20, 20, 0x888888, 0, 0));
-  root.add(box(10, 10, 10, 0xdd2222, 0, -40)); // đỏ: phía bắc
-  root.add(box(10, 10, 10, 0x2222dd, 40, 0));  // xanh: phía đông
+  // ---------- Mô hình 3D dựng bằng mã (y hướng lên, đáy ở y = 0, đơn vị mét) ----------
+  const mat = (c, o) => new THREE.MeshLambertMaterial(o ? { color: c, transparent: true, opacity: o } : { color: c });
+  const put = (g, mesh, x, y, z) => { mesh.position.set(x, y, z); g.add(mesh); return mesh; };
+  const box = (g, w, h, d, c, x, y, z, o) => put(g, new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c, o)), x, y + h / 2, z);
+  const cyl = (g, rt, rb, h, c, x, y, z, seg = 24) => put(g, new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(c)), x, y + h / 2, z);
+  const cone = (g, r, h, c, x, y, z, seg = 24) => cyl(g, 0, r, h, c, x, y, z, seg);
+  const ball = (g, r, c, x, y, z) => put(g, new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), mat(c)), x, y, z);
 
-  let renderer;
-  map.on('load', () => map.addLayer({
-    id: 'three', type: 'custom', renderingMode: '3d',
-    onAdd(m, gl) { renderer = new THREE.WebGLRenderer({ canvas: m.getCanvas(), context: gl, antialias: true }); renderer.autoClear = false; },
-    render(gl, args) {
-      const c = maplibregl.MercatorCoordinate.fromLngLat(origin, 0), s = c.meterInMercatorCoordinateUnits();
-      const l = new THREE.Matrix4().makeTranslation(c.x, c.y, c.z).scale(new THREE.Vector3(s, -s, s));
-      camera.projectionMatrix = new THREE.Matrix4().fromArray(args.defaultProjectionData.mainMatrix).multiply(l);
-      renderer.resetState(); renderer.render(scene, camera); map.triggerRepaint();
-    }
-  }));
+  const BUILD = {
+    cauRong(g) { // dài 300 m theo trục đông–tây, đầu rồng ở phía đông
+      box(g, 300, 1.5, 18, 0x9ca3af, 0, 8, 0);
+      for (let i = 0; i < 24; i++) ball(g, 5, 0xf59e0b, -140 + i * 11, 20 + 8 * Math.sin(i * 0.6), 0);
+      box(g, 16, 10, 12, 0xf59e0b, 135, 24, 0);
+      cone(g, 2.5, 9, 0xdc2626, 138, 34, -4, 8); cone(g, 2.5, 9, 0xdc2626, 138, 34, 4, 8);
+    },
+    linhUng(g) { // tượng Quan Âm trắng trên đài sen + chính điện
+      cyl(g, 14, 16, 5, 0xf8e9c0, 0, 0, 0);
+      cyl(g, 4, 8, 55, 0xffffff, 0, 5, 0);
+      ball(g, 5, 0xffffff, 0, 64, 0);
+      box(g, 40, 12, 28, 0xe5d3a8, 45, 0, 0);
+      const r = cone(g, 32, 9, 0xb45309, 45, 12, 0, 4); r.rotation.y = Math.PI / 4;
+    },
+    chuaCau(g) { // cầu gỗ dài 18 m, mái ngói
+      box(g, 18, 0.8, 4, 0x8b5a2b, 0, 2, 0);
+      for (const x of [-7, 0, 7]) for (const z of [-1.5, 1.5]) { cyl(g, 0.4, 0.4, 2, 0x6b4423, x, 0, z, 8); cyl(g, 0.3, 0.3, 4, 0x8b5a2b, x, 2.8, z, 8); }
+      const a = box(g, 18, 0.4, 3.6, 0x6b8e23, 0, 6.6, -1.4); a.rotation.x = 0.5;
+      const b = box(g, 18, 0.4, 3.6, 0x6b8e23, 0, 6.6, 1.4); b.rotation.x = -0.5;
+      box(g, 18, 0.5, 0.6, 0x4d6b1a, 0, 7.9, 0);
+      box(g, 4, 3, 5, 0x8b5a2b, 0, 2.8, 0);
+    },
+    nguHanhSon(g) { // năm ngọn núi theo hàng
+      [[-120, 38, 35], [-60, 45, 40], [0, 108, 60], [60, 70, 50], [120, 55, 45]]
+        .forEach(([x, h, r], i) => cone(g, r, h, 0x8a9a7a, x, 0, i % 2 ? 20 : -20, 7));
+    },
+    cauVang(g) { // lối đi vàng cong nâng bởi hai bàn tay đá
+      for (let i = 0; i <= 30; i++) {
+        const a = -0.5 + i / 30, m = box(g, 6, 1, 5, 0xd4a437, 150 * Math.sin(a), 22, 150 * (1 - Math.cos(a)));
+        m.rotation.y = -a;
+      }
+      for (const hx of [-20, 20]) {
+        box(g, 14, 8, 8, 0x9e9e9e, hx, 0, 1.3);
+        for (let f = 0; f < 5; f++) box(g, 2.5, 14, 2.5, 0x9e9e9e, hx - 5.6 + f * 2.8, 8, 1.3);
+      }
+    },
+    vincom(g) { // khối trung tâm thương mại, dải kính, biển đỏ
+      box(g, 80, 25, 60, 0xdddddd, 0, 0, 0);
+      box(g, 82, 10, 62, 0x6ec1ff, 0, 8, 0, 0.6);
+      box(g, 30, 4, 2, 0xdc2626, 0, 25, 30);
+    },
+    myKhe(g) { // dải cát, biển, dù và dừa
+      box(g, 240, 1, 60, 0xf2d9a0, 0, 0, 0);
+      box(g, 240, 0.5, 120, 0x38bdf8, 0, 0, -90);
+      [[-60, 0xdc2626], [0, 0xfacc15], [60, 0x2563eb]].forEach(([x, c]) => { cyl(g, 0.2, 0.2, 5, 0xffffff, x, 1, 10, 8); cone(g, 4, 2, c, x, 6, 10, 12); });
+      for (const x of [-90, -30, 30, 90]) { cyl(g, 0.5, 0.8, 14, 0x7a5a3a, x, 1, 25, 8); cone(g, 6, 4, 0x2f9e44, x, 14, 25, 6); cone(g, 4.5, 3.5, 0x2f9e44, x, 17, 25, 6); }
+    },
+  };
+
+  // ---------- Khung xem 3D (canvas riêng) ----------
+  const V = { renderer: null, scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(40, 1, 1, 5000), pivot: null, dist: 1, base: 1, drag: null, running: false };
+  V.scene.add(new THREE.AmbientLight(0xffffff, 1.1));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-60, 120, 80); V.scene.add(sun);
+  function disposeTree(o) { o.traverse(n => { n.geometry && n.geometry.dispose(); n.material && n.material.dispose(); }); }
+  function stopViewer() {
+    V.running = false;
+    if (V.pivot) { V.scene.remove(V.pivot); disposeTree(V.pivot); V.pivot = null; }
+  }
+  function frame() {
+    if (!V.running) return;
+    const cv = $('v3d'), w = cv.clientWidth, h = cv.clientHeight;
+    if (cv.width !== w || cv.height !== h) { V.renderer.setSize(w, h, false); V.camera.aspect = w / h; V.camera.updateProjectionMatrix(); }
+    if (!V.drag) V.pivot.rotation.y += 0.008;
+    V.renderer.render(V.scene, V.camera); requestAnimationFrame(frame);
+  }
+  function startViewer(key) {
+    stopViewer();
+    const cv = $('v3d');
+    try { V.renderer = V.renderer || new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); }
+    catch { cv.replaceWith(Object.assign(document.createElement('div'), { className: 'note', textContent: 'Trình duyệt không hỗ trợ WebGL nên không hiện được mô hình 3D.' })); return; }
+    const pivot = new THREE.Group(), model = new THREE.Group(); BUILD[key](model); pivot.add(model);
+    const bb = new THREE.Box3().setFromObject(model), c = bb.getCenter(new THREE.Vector3()), s = bb.getSize(new THREE.Vector3());
+    model.position.set(-c.x, 0, -c.z);
+    V.base = V.dist = Math.max(Math.max(s.x, s.z) * 1.15, s.y * 1.8) + s.z / 2;
+    V.camera.position.set(0, s.y / 2 + V.dist * 0.45, V.dist); V.camera.lookAt(0, s.y / 2, 0);
+    V.scene.add(pivot); V.pivot = pivot; V.running = true; requestAnimationFrame(frame);
+  }
+  { // kéo chuột để xoay, cuộn để thu phóng
+    const el = $('ibody');
+    el.addEventListener('pointerdown', e => { if (e.target.id === 'v3d') { V.drag = { x: e.clientX, y: e.clientY }; e.target.setPointerCapture(e.pointerId); } });
+    el.addEventListener('pointermove', e => { if (!V.drag || !V.pivot) return; V.pivot.rotation.y += (e.clientX - V.drag.x) * 0.01; V.pivot.rotation.x = Math.max(-0.3, Math.min(0.6, V.pivot.rotation.x + (e.clientY - V.drag.y) * 0.005)); V.drag = { x: e.clientX, y: e.clientY }; });
+    el.addEventListener('pointerup', () => { V.drag = null; });
+    el.addEventListener('wheel', e => { if (e.target.id !== 'v3d' || !V.pivot) return; e.preventDefault(); V.dist = Math.max(V.base * 0.4, Math.min(V.base * 2.5, V.dist * (e.deltaY > 0 ? 1.1 : 0.9))); V.camera.position.set(0, V.dist * 0.45 + 10, V.dist); }, { passive: false });
+  }
+
+  // ---------- Bản đồ phẳng ----------
+  const map = new maplibregl.Map({ container: 'map', style: 'https://tiles.openfreemap.org/styles/liberty', center: [108.2, 16.0], zoom: 9, pitch: 0, dragRotate: false, pitchWithRotate: false, touchPitch: false });
+  map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
+  map.on('error', () => { if (!map.loaded()) fail('Không tải được nền bản đồ. Kiểm tra kết nối Internet.'); });
+  const bounds = PLACES.reduce((b, p) => b.extend([p.lon, p.lat]), new maplibregl.LngLatBounds());
+  map.fitBounds(bounds, { padding: { top: 60, bottom: 60, left: 300, right: 380 }, duration: 0 });
+
+  const dot = p => `<span class="dot" style="background:${TYPES[p.type].color}"></span>`;
+  const markers = {};
+  for (const p of PLACES) {
+    const el = document.createElement('div'); el.className = 'mk'; el.title = p.name; el.innerHTML = dot(p);
+    el.onclick = () => select(p.id);
+    markers[p.id] = el; new maplibregl.Marker({ element: el }).setLngLat([p.lon, p.lat]).addTo(map);
+  }
+
+  // ---------- Tìm kiếm ----------
+  function renderResults() {
+    const q = norm($('q').value.trim());
+    const list = PLACES.filter(p => norm(`${p.name} ${TYPES[p.type].label} ${p.address || ''}`).includes(q));
+    $('results').innerHTML = list.length ? '' : '<div class="note" style="padding:6px">Không có địa điểm phù hợp.</div>';
+    for (const p of list) { const b = document.createElement('button'); b.className = 'item'; b.innerHTML = dot(p) + esc(p.name); b.onclick = () => select(p.id); $('results').append(b); }
+  }
+  $('q').oninput = renderResults; renderResults();
+  $('stoggle').onclick = () => { const h = $('sbody').classList.toggle('hidden'); $('stoggle').textContent = h ? '+' : '–'; };
+
+  // ---------- Lớp thông tin ----------
+  let tab = 'map', current = null;
+  const CUP = `<svg viewBox="0 0 200 150" role="img" aria-label="Minh họa ly cà phê"><ellipse cx="100" cy="122" rx="62" ry="9" fill="#e8d5b5"/><path d="M62 60h76v34a38 30 0 0 1-76 0z" fill="#fff" stroke="#92400e" stroke-width="4"/><path d="M138 70h12a14 14 0 0 1 0 28h-14" fill="none" stroke="#92400e" stroke-width="5"/><ellipse cx="100" cy="60" rx="38" ry="8" fill="#6b3f1d"/><path d="M84 46c-6-8 6-12 0-20M104 46c-6-8 6-12 0-20M122 46c-6-8 6-12 0-20" fill="none" stroke="#b89b7a" stroke-width="3" stroke-linecap="round"/></svg>`;
+  function select(id) {
+    const p = PLACES.find(x => x.id === id); if (!p) return false;
+    stopViewer(); current = id;
+    for (const k in markers) markers[k].classList.toggle('sel', k === id);
+    const t = TYPES[p.type];
+    $('ititle').textContent = p.name;
+    $('ibody').innerHTML =
+      (p.model ? '<canvas id="v3d"></canvas>' : `<div id="cafe">${CUP}</div>`) +
+      `<span class="tag" style="background:${t.color}">${t.label}</span> ${esc(p.desc)}` +
+      (p.hours ? `<div>Giờ mở cửa (tham khảo): ${esc(p.hours)}</div>` : '') +
+      (p.address ? `<div>Địa chỉ: ${esc(p.address)}</div><div class="note">Theo OpenStreetMap, chưa xác minh tại chỗ. Hình chỉ là minh họa.</div>` : '') +
+      `<div class="note">${p.model ? 'Mô hình 3D tự dựng, không đúng tỷ lệ chi tiết. Kéo chuột để xoay, cuộn để thu phóng.' : 'Không có mô hình 3D cho loại điểm này.'}</div>` +
+      (tab === 'ai' ? '<button class="btn" id="gomap">Xem trên bản đồ</button>' : '');
+    $('info').classList.remove('hidden'); $('itoggle').textContent = '–';
+    if (p.model) startViewer(p.model);
+    if ($('gomap')) $('gomap').onclick = () => { showTab('map'); map.flyTo({ center: [p.lon, p.lat], zoom: 15 }); };
+    if (tab === 'map') map.flyTo({ center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 13) });
+    return true;
+  }
+  function closeInfo() { stopViewer(); current = null; $('info').classList.add('hidden'); for (const k in markers) markers[k].classList.remove('sel'); }
+  $('iclose').onclick = closeInfo;
+  $('itoggle').onclick = () => {
+    const hide = !$('ibody').classList.contains('hidden');
+    $('ibody').classList.toggle('hidden', hide); $('itoggle').textContent = hide ? '+' : '–';
+    if (hide) V.running = false; else if (current && PLACES.find(x => x.id === current).model) { V.running = true; requestAnimationFrame(frame); }
+  };
+
+  // ---------- Điều hướng ----------
+  function showTab(t) {
+    tab = t;
+    document.querySelectorAll('header button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+    $('mapview').classList.toggle('hidden', t !== 'map');
+    if (t === 'map') map.resize();
+  }
+  document.querySelectorAll('header button').forEach(b => b.onclick = () => { showTab(b.dataset.tab); if (current) select(current); });
+  window.__demo = { map, select, showTab, places: PLACES, current: () => current, models: () => V.scene.children.filter(c => c.isGroup).length, running: () => V.running };
 }
 </script>
 </body>
