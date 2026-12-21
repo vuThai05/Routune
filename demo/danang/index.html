@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Demo bản đồ 3D Đà Nẵng – Hội An</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css">
+<style>
+  html, body, #map { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+  #err { position: fixed; top: 0; left: 0; right: 0; background: #b91c1c; color: #fff; padding: 8px 12px; display: none; z-index: 9; }
+</style>
+</head>
+<body>
+<div id="err"></div>
+<div id="map"></div>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
+<script type="module">
+const fail = m => { const e = document.getElementById('err'); e.textContent = m; e.style.display = 'block'; };
+let THREE;
+try { THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js'); }
+catch { fail('Không tải được thư viện three.js. Kiểm tra kết nối Internet rồi tải lại trang.'); }
+if (typeof maplibregl === 'undefined') fail('Không tải được thư viện bản đồ. Kiểm tra kết nối Internet rồi tải lại trang.');
+
+if (THREE && typeof maplibregl !== 'undefined') {
+  const map = new maplibregl.Map({
+    container: 'map', style: 'https://tiles.openfreemap.org/styles/liberty',
+    center: [108.2278, 16.0611], zoom: 17, pitch: 60, bearing: -20, canvasContextAttributes: { antialias: true }
+  });
+  window.__demo = { map };
+  map.on('error', e => { console.log('maperr', e.error && e.error.message); if (!map.loaded()) fail('Không tải được nền bản đồ. Kiểm tra kết nối Internet.'); });
+
+  const origin = [108.2278, 16.0611];
+  const scene = new THREE.Scene(), camera = new THREE.Camera();
+  scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+  const box = (w, h, d, c, x, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: c })); m.position.set(x, h / 2, z); return m; };
+  const root = new THREE.Group(); root.rotation.x = Math.PI / 2; scene.add(root); // y-up -> mặt đất
+  root.add(box(20, 20, 20, 0x888888, 0, 0));
+  root.add(box(10, 10, 10, 0xdd2222, 0, -40)); // đỏ: phía bắc
+  root.add(box(10, 10, 10, 0x2222dd, 40, 0));  // xanh: phía đông
+
+  let renderer;
+  map.on('load', () => map.addLayer({
+    id: 'three', type: 'custom', renderingMode: '3d',
+    onAdd(m, gl) { renderer = new THREE.WebGLRenderer({ canvas: m.getCanvas(), context: gl, antialias: true }); renderer.autoClear = false; },
+    render(gl, args) {
+      const c = maplibregl.MercatorCoordinate.fromLngLat(origin, 0), s = c.meterInMercatorCoordinateUnits();
+      const l = new THREE.Matrix4().makeTranslation(c.x, c.y, c.z).scale(new THREE.Vector3(s, -s, s));
+      camera.projectionMatrix = new THREE.Matrix4().fromArray(args.defaultProjectionData.mainMatrix).multiply(l);
+      renderer.resetState(); renderer.render(scene, camera); map.triggerRepaint();
+    }
+  }));
+}
+</script>
+</body>
+</html>
